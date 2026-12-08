@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hue Music Lights - model home</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #04060c; overflow: hidden; }
+  #wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c" aria-label="Animated floor plan of a model home whose smart lights change color in music-synced patterns"></canvas></div>
+<script>
+(() => {
+'use strict';
+// =====================================================================
+//  Pattern engine: a faithful JavaScript port of patterns.py (Renderer,
+//  FakeMusic) from Hue Music Lights. Only the house-map / smooth path
+//  is needed here (every pattern shown is in the HOUSE set).
+// =====================================================================
+const PALETTES = {
+  'Aurora': [[0.33, 1], [0.45, 1], [0.50, 1], [0.75, 1], [0.85, 1]],
+  'Galaxy': [[0.98, 0.8], [0.92, 0.9], [0.85, 1], [0.75, 1], [0.66, 1]],
+  'Sunset': [[0.0, 1], [0.03, 1], [0.07, 1], [0.11, 1], [0.95, 0.9]],
+  'Party': [[0.0, 1], [0.83, 1], [0.6, 1], [0.15, 1], [0.33, 1]],
+  'Ocean': [[0.47, 1], [0.52, 1], [0.57, 1], [0.62, 1], [0.66, 0.8]],
+  'Neon': [[0.83, 1], [0.92, 1], [0.53, 1], [0.75, 1], [0.47, 1]],
+  'Matrix': [[0.33, 1], [0.36, 1], [0.30, 0.9], [0.38, 0.6], [0.33, 0.35]],
+  'Cyberpunk': [[0.92, 1], [0.5, 1], [0.15, 1], [0.78, 1], [0.97, 1]],
+  'Synthwave': [[0.83, 1], [0.75, 1], [0.95, 1], [0.08, 1], [0.55, 1]],
+  'Tropical': [[0.45, 1], [0.13, 1], [0.93, 0.8], [0.5, 0.9], [0.08, 1]],
+  'Rainbow': [0, 1, 2, 3, 4, 5, 6].map(i => [i / 7, 1]),
+};
+const HOUSE = ['House sweep', 'Radar', 'House ripple', 'Raindrops', 'Room hop', 'Front to back',
+  'Pinwheel', 'Spotlight tour', 'Matrix rain', 'Scanline', 'Glitch', 'Neon grid', 'House meter',
+  'Lighthouse', 'Tug of war', 'Orbit', 'Clockwork', 'Firefly swarm', 'Spiral'];
+const HOUSE_PUNCHY = new Set(['House sweep', 'House ripple', 'Raindrops', 'Room hop', 'Matrix rain', 'Glitch',
+  'Neon grid', 'Clockwork']);
+// Settings defaults from engine.py DEFAULT_SETTINGS
+const DEFAULTS = { reactivity: 0.65, flash_strength: 0.9, flash_length: 5, max_brightness: 0.9,
+  base_glow: 0.12, color_drift: 0.2, beat_color_change: true, strobe_on_drops: false };
+
+const TAU = 2 * Math.PI;
+const pmod = (a, m) => ((a % m) + m) % m;            // Python-style modulo
+const E = Math.exp;
+
+function hsvToRgb(h, s, v) {                            // colorsys.hsv_to_rgb
+  h = pmod(h, 1); s = Math.max(0, Math.min(1, s)); v = Math.max(0, Math.min(1, v));
+  if (s === 0) return [v, v, v];
+  const i = Math.floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+  switch (i % 6) {
+    case 0: return [v, t, p]; case 1: return [q, v, p]; case 2: return [p, v, t];
+    case 3: return [p, q, v]; case 4: return [t, p, v]; default: return [v, p, q];
+  }
+}
+
+// Seeded PRNG standing in for Python's random.Random(seed)
+function makeRng(seed) {
+  let a = (seed * 2654435761 + 0x9e3779b9) >>> 0;
+  const random = () => {
+    a = (a + 0x6D2B79F5) >>> 0; let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return { random, uniform: (lo, hi) => lo + (hi - lo) * random(),
+    randrange: (n) => Math.floor(random() * n), choice: (arr) => arr[Math.floor(random() * arr.length)] };
+}
+
+class Renderer {
+  constructor(n, settings, seed, xy) {
+    this.n = n; this.s = settings; this.rng = makeRng(seed); this.xy = xy;
+    this.pal_idx = 0; this.drift = 0; this.level = 0; this.last = null;
+    this.out = Array.from({ length: n }, () => [0, 0, 0]);
+    this.phase = this.rng.random() * 5;
+    this.kick = 0; this.swell = 0; this.lv_s = 0; this.period = 0.5;
+    this.last_beat = null; this.beats = 0; this.pending = [];
+    this.seeds = Array.from({ length: n }, () => this.rng.random());
+    this.hs = null; this._pts = null;
+  }
+  pal() { return PALETTES[this.s.palette] || PALETTES.Aurora; }
+  pal_rgb(x) {                       // palette colour at a continuous position, smoothstep-blended
+    const p = this.pal(), m = p.length;
+    x = pmod(x, m); const i = Math.floor(x); let f = x - i; f = f * f * (3 - 2 * f);
+    const a = hsvToRgb(p[i][0], p[i][1], 1), b = hsvToRgb(p[(i + 1) % m][0], p[(i + 1) % m][1], 1);
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  }
+  static ease(cur, target, dt, tau) { return cur + (target - cur) * (1 - E(-dt / Math.max(1e-3, tau))); }
+
+  // step(): one frame, then the Reactivity "pump"
+  step(beat, drop, level, now) {
+    const out = this._frame(beat, drop, level, now);
+    const react = this.s.reactivity;
+    if (react <= 0.01 || (beat && drop && this.s.strobe_on_drops)) return out;
+    this.kick = beat ? 1.0 : this.kick * 0.82;
+    const p = 0.6 * react;
+    const f = (1 - p) + p * (0.2 + 0.8 * this.level) + 0.5 * react * this.kick;
+    const cap = this.s.max_brightness;
+    return out.map(rgb => rgb.map(c => Math.min(c * f, Math.max(c, cap))));
+  }
+  _frame(beat, drop, level, now) {
+    const s = this.s;
+    const dt = this.last === null ? 0.02 : Math.min(0.1, now - this.last);
+    this.last = now;
+    const a = 0.3 + 0.45 * s.reactivity;
+    this.level = (1 - a) * this.level + a * level;
+    this.drift += s.color_drift * 0.2 * dt;
+    if (beat && s.beat_color_change) this.pal_idx += 1;
+    return this._smooth(s.pattern, beat, drop, this.level, now, dt);   // all shown patterns are SMOOTH
+  }
+  _smooth(pat, beat, drop, lvl, now, dt) {
+    const s = this.s, n = this.n, st = s.flash_strength, fl = s.flash_length;
+    const sp = 0.3 + 1.4 * s.color_drift, base = s.base_glow, maxb = s.max_brightness, m = this.pal().length;
+    const ease = Renderer.ease;
+    if (beat) {
+      this.beats += 1;
+      if (this.last_beat !== null && now - this.last_beat > 0.25 && now - this.last_beat < 1.5)
+        this.period = 0.8 * this.period + 0.2 * (now - this.last_beat);
+      this.last_beat = now; this.kick = 1.0;
+    }
+    this.kick *= E(-dt / (0.18 + 0.05 * fl));
+    this.swell = ease(this.swell, this.kick, dt, 0.06);
+    this.lv_s = ease(this.lv_s, lvl, dt, 0.35);
+    this.phase += dt * sp * 0.25 * (0.5 + lvl);
+    const ph = this.phase;
+    const energy = base + (1 - base) * Math.min(1, 0.3 + 0.35 * this.lv_s + 0.45 * st * this.swell);
+    const steady = base + (1 - base) * Math.min(1, 0.35 + 0.5 * this.lv_s);
+    const cols = new Array(n).fill(null), vals = new Array(n).fill(0);
+    this._house(pat, beat, now, dt, cols, vals, energy, steady, ph, sp, fl, m);
+    let tau = 0.08 + 0.05 * fl;
+    if (HOUSE_PUNCHY.has(pat)) tau = 0.03 + 0.015 * fl;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const v = Math.max(base * 0.6, Math.min(1, vals[i])) * maxb, o = this.out[i];
+      out.push([0, 1, 2].map(j => ease(o[j], cols[i][j] * v, dt, tau)));
+    }
+    this.out = out;
+    return out;
+  }
+  // every lamp's spot in the house, scaled to 0..1 keeping the shape; k-means into up to 4 areas
+  _points() {
+    if (this._pts) return this._pts;
+    const n = this.n, xy = this.xy;
+    const x0 = Math.min(...xy.map(p => p[0])), x1 = Math.max(...xy.map(p => p[0]));
+    const y0 = Math.min(...xy.map(p => p[1])), y1 = Math.max(...xy.map(p => p[1]));
+    const sx = Math.max(1e-3, x1 - x0), sy = Math.max(1e-3, y1 - y0), sc = Math.max(sx, sy);
+    const pts = xy.map(p => [(p[0] - x0) / sc + (1 - sx / sc) / 2, (p[1] - y0) / sc + (1 - sy / sc) / 2]);
+    const cx = pts.reduce((a, p) => a + p[0], 0) / n, cy = pts.reduce((a, p) => a + p[1], 0) / n;
+    const k = Math.min(4, n), d2 = (p, c) => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2;
+    const cents = [pts[0]];
+    while (cents.length < k) {
+      let best = null, bv = -1;
+      for (const p of pts) { const v = Math.min(...cents.map(c => d2(p, c))); if (v > bv) { bv = v; best = p; } }
+      cents.push(best);
+    }
+    let area = new Array(n).fill(0);
+    for (let it = 0; it < 12; it++) {
+      area = pts.map(p => { let bj = 0; for (let j = 1; j < k; j++) if (d2(p, cents[j]) < d2(p, cents[bj])) bj = j; return bj; });
+      for (let j = 0; j < k; j++) {
+        const mine = pts.filter((_, i) => area[i] === j);
+        if (mine.length) cents[j] = [mine.reduce((a, p) => a + p[0], 0) / mine.length, mine.reduce((a, p) => a + p[1], 0) / mine.length];
+      }
+    }
+    const far = Math.max(...pts.map(p => Math.hypot(p[0] - cx, p[1] - cy))) || 0.5;
+    return (this._pts = { p: pts, c: [cx, cy], area, k, far });
+  }
+  _house(pat, beat, now, dt, cols, vals, energy, steady, ph, sp, fl, m) {
+    const P = this._points(), pts = P.p, [cx, cy] = P.c, n = this.n, rng = this.rng, ease = Renderer.ease;
+    const hs = this.hs || (this.hs = { waves: [], theta: 0, push: 0, push_to: 0, area_v: [0, 0, 0, 0],
+      area_c: [0, 0, 0, 0], area: 0, spot: null, spot_to: null, sweep: null, spot_k: 0 });
+    const speed = 0.55 + 0.45 * sp, life = 0.6 + 0.25 * fl;
+    if (pat === 'House sweep') {
+      if (beat) { const ang = (this.beats % 4) * Math.PI / 2 + rng.uniform(-0.3, 0.3); hs.sweep = [now, Math.cos(ang), Math.sin(ang), this.beats]; }
+      const sw = hs.sweep, front = -0.8 + (sw ? (now - sw[0]) * speed * 1.6 : 9), w = 0.1 + 0.025 * fl;
+      pts.forEach(([x, y], i) => {
+        const u = sw ? ((x - cx) * sw[1] + (y - cy) * sw[2]) / (P.far * 1.25) : 0;
+        const b = sw ? E(-(((u - front) / w) ** 2)) : 0;
+        const tail = sw && u < front ? E(-Math.max(0, front - u) / (0.15 + 0.05 * fl)) * 0.35 : 0;
+        cols[i] = this.pal_rgb((sw ? sw[3] : 0) + u * 0.6 + ph * 0.2);
+        vals[i] = 0.12 * steady + energy * Math.max(b, tail);
+      });
+    } else if (pat === 'Radar') {
+      hs.theta += dt * (0.7 + 2.6 * this.lv_s) * (0.6 + 0.4 * sp);
+      pts.forEach(([x, y], i) => {
+        const a = Math.atan2(y - cy, x - cx), d = pmod(hs.theta - a, TAU);
+        const beam = E(-d * (1.2 + 0.15 * (10 - fl)));
+        cols[i] = this.pal_rgb(ph * 0.5 + d * 0.35 + this.beats * 0.5);
+        vals[i] = 0.1 * steady + energy * beam;
+      });
+    } else if (pat === 'House ripple' || pat === 'Raindrops') {
+      if (beat) {
+        if (pat === 'House ripple') hs.waves.push([now, cx, cy, this.beats, 0.14 + 0.02 * fl]);
+        else for (let q = 0; q < (this.lv_s > 0.55 ? 2 : 1); q++) {
+          const [ox, oy] = pts[rng.randrange(n)];
+          hs.waves.push([now, ox + rng.uniform(-0.05, 0.05), oy + rng.uniform(-0.05, 0.05), rng.randrange(m), 0.09 + 0.012 * fl]);
+        }
+      }
+      hs.waves = hs.waves.filter(w => now - w[0] < life * 2.5).slice(-12);
+      const spd = speed * (pat === 'House ripple' ? 1.0 : 0.6);
+      pts.forEach(([x, y], i) => {
+        let best = 0, bc = null;
+        for (const [t0, ox, oy, ci, w] of hs.waves) {
+          const r = (now - t0) * spd, d = Math.hypot(x - ox, y - oy);
+          const v = E(-(((d - r) / w) ** 2)) * E(-(now - t0) / life);
+          if (v > best) { best = v; bc = ci; }
+        }
+        cols[i] = bc !== null ? this.pal_rgb(bc) : this.pal_rgb(ph * 0.3);
+        vals[i] = 0.12 * steady + energy * best;
+      });
+    } else if (pat === 'Room hop') {
+      const k = P.k, av = hs.area_v;
+      if (beat) {
+        const choices = [...Array(k).keys()].filter(j => j !== hs.area);
+        hs.area = choices.length ? rng.choice(choices) : 0;
+        av[hs.area] = 1.0; hs.area_c[hs.area] = this.beats;
+      }
+      for (let j = 0; j < 4; j++) if (j !== hs.area) av[j] *= E(-dt / (0.12 + 0.06 * fl));
+      for (let i = 0; i < n; i++) {
+        const a = P.area[i];
+        cols[i] = this.pal_rgb(hs.area_c[a] + a * 0.7);
+        vals[i] = 0.12 * steady + (0.25 + 0.75 * energy) * av[a];
+      }
+    } else if (pat === 'Front to back') {
+      if (beat) hs.push_to += 0.6;
+      hs.push = ease(hs.push, hs.push_to, dt, 0.25);
+      pts.forEach(([x, y], i) => {
+        cols[i] = this.pal_rgb(y * (m - 1) * 0.9 - ph * 1.2 - hs.push);
+        vals[i] = energy * (0.6 + 0.4 * Math.sin(TAU * (y * 1.3 - ph * 0.8 - hs.push * 0.3)) ** 2);
+      });
+    } else if (pat === 'Pinwheel') {
+      if (beat) hs.push_to += 0.35;
+      hs.push = ease(hs.push, hs.push_to, dt, 0.3);
+      pts.forEach(([x, y], i) => {
+        const a = pmod(Math.atan2(y - cy, x - cx) / TAU, 1);
+        cols[i] = this.pal_rgb(a * m + ph * 0.9 + hs.push);
+        vals[i] = energy;
+      });
+    } else if (pat === 'Spotlight tour') {
+      if (hs.spot === null) hs.spot = hs.spot_to = [cx, cy];
+      if (beat && this.beats % 2 === 0) {
+        const [sx, sy] = hs.spot_to, far = pts.filter(p => Math.hypot(p[0] - sx, p[1] - sy) > 0.25);
+        hs.spot_to = rng.choice(far.length ? far : pts); hs.spot_k += 1;
+      }
+      const tau = Math.max(0.15, this.period * 0.8);
+      hs.spot = [ease(hs.spot[0], hs.spot_to[0], dt, tau), ease(hs.spot[1], hs.spot_to[1], dt, tau)];
+      const [sx, sy] = hs.spot, r = 0.16 + 0.015 * fl;
+      pts.forEach(([x, y], i) => {
+        const d = Math.hypot(x - sx, y - sy);
+        cols[i] = this.pal_rgb(hs.spot_k + ph * 0.3 + d);
+        vals[i] = 0.1 * steady + energy * E(-((d / r) ** 2));
+      });
+    } else if (pat === 'Matrix rain') {
+      const drops = hs.drops || (hs.drops = []);
+      if (beat || !drops.length)
+        for (let q = 0; q < 2 + (this.lv_s > 0.5 ? 1 : 0); q++) drops.push([now, rng.random(), rng.uniform(0.7, 1.3)]);
+      if (rng.random() < dt * (0.5 + 2 * this.lv_s)) drops.push([now, rng.random(), rng.uniform(0.7, 1.3)]);
+      hs.drops = drops.filter(d => (now - d[0]) * speed * 0.55 * d[2] < 1.6).slice(-14);
+      const colw = 0.09 + 0.01 * fl;
+      pts.forEach(([x, y], i) => {
+        let best = 0, head = 0;
+        for (const [t0, wx, ws] of hs.drops) {
+          const hy = -0.15 + (now - t0) * speed * 0.55 * ws, across = E(-(((x - wx) / colw) ** 2)), d = hy - y;
+          if (d < -0.06) continue;
+          const v = across * (d < 0.06 ? E(-((d / 0.06) ** 2)) : E(-(d - 0.06) / (0.15 + 0.03 * fl)));
+          if (v > best) { best = v; head = across * E(-((d / 0.05) ** 2)); }
+        }
+        const c = this.pal_rgb(ph * 0.2 + (1 - head) * 0.6);
+        cols[i] = c.map(ch => ch + (1 - ch) * head * 0.6);            // white-hot heads
+        vals[i] = 0.08 * steady + energy * best;
+      });
+    } else if (pat === 'Scanline') {
+      hs.theta += dt * (0.25 + 0.9 * this.lv_s) * (0.6 + 0.4 * sp);
+      const ly = 0.5 - 0.55 * Math.cos(hs.theta * Math.PI), w = 0.07 + 0.015 * fl;
+      pts.forEach(([x, y], i) => {
+        const b = E(-(((y - ly) / w) ** 2));
+        cols[i] = this.pal_rgb(this.beats * 0.5 + y * 0.8);
+        vals[i] = 0.15 * steady + energy * (0.15 + 0.85 * b);
+      });
+    } else if (pat === 'Neon grid') {
+      if (beat) hs.grid = (hs.grid || 0) + 1;
+      const gk = hs.grid || 0, cell = 0.22;
+      pts.forEach(([x, y], i) => {
+        const c = (Math.floor(x / cell) + Math.floor(y / cell) + gk) % 2;
+        cols[i] = this.pal_rgb(gk + c * Math.max(1, Math.floor(m / 2)));
+        vals[i] = energy * (c ? 1.0 : 0.35);
+      });
+    } else if (pat === 'House meter') {
+      const reach = 0.08 + 1.05 * this.lv_s + 0.2 * this.swell;
+      pts.forEach(([x, y], i) => {
+        const d = Math.hypot(x - cx, y - cy) / P.far, lit = 1 / (1 + E((d - reach) * 10));
+        cols[i] = this.pal_rgb(d * (m - 1) * 0.8 + ph * 0.2);
+        vals[i] = 0.1 * steady + 0.9 * energy * lit;
+      });
+    } else if (pat === 'Lighthouse') {
+      hs.theta += dt * (0.4 + 1.2 * this.lv_s) * (0.6 + 0.4 * sp);
+      pts.forEach(([x, y], i) => {
+        const a = Math.atan2(y - cy, x - cx);
+        const d1 = Math.abs(pmod(hs.theta - a + Math.PI, TAU) - Math.PI);
+        const d2 = Math.abs(pmod(hs.theta + Math.PI - a + Math.PI, TAU) - Math.PI);
+        const beam = E(-((Math.min(d1, d2) / (0.35 + 0.03 * fl)) ** 2));
+        cols[i] = this.pal_rgb(ph * 0.4 + (d1 < d2 ? 0 : 1));
+        vals[i] = 0.12 * steady + energy * beam;
+      });
+    } else if (pat === 'Orbit') {
+      hs.theta += dt * (0.5 + 1.5 * this.lv_s) * (0.6 + 0.4 * sp);
+      const rr = P.far * 0.6, th = hs.theta, r = 0.2 + 0.015 * fl;
+      const spots = [[cx + rr * Math.cos(th), cy + rr * Math.sin(th)], [cx + rr * Math.cos(-th * 1.3 + 2), cy + rr * Math.sin(-th * 1.3 + 2)]];
+      pts.forEach(([x, y], i) => {
+        const d = spots.map(([sx, sy]) => E(-((Math.hypot(x - sx, y - sy) / r) ** 2)));
+        cols[i] = this.pal_rgb(ph * 0.3 + (d[0] >= d[1] ? 0 : Math.max(1, Math.floor(m / 2))));
+        vals[i] = 0.1 * steady + energy * Math.max(...d);
+      });
+    } else if (pat === 'Spiral') {
+      if (beat) hs.spiral_to = (hs.spiral_to || 0) + 0.3;
+      hs.spiral = ease(hs.spiral || 0, hs.spiral_to || 0, dt, 0.3);
+      pts.forEach(([x, y], i) => {
+        const a = Math.atan2(y - cy, x - cx) / TAU, d = Math.hypot(x - cx, y - cy) / P.far;
+        const u = a + d * 1.2 - ph * 0.5 - hs.spiral;
+        cols[i] = this.pal_rgb(u * m);
+        vals[i] = energy * (0.55 + 0.45 * Math.cos(TAU * u) ** 2);
+      });
+    } else {
+      for (let i = 0; i < n; i++) { cols[i] = this.pal_rgb(ph); vals[i] = energy; }
+    }
+  }
+}
+
+class FakeMusic {                 // simulated 120 BPM music (patterns.py)
+  constructor(bpm = 120) { this.period = 60 / bpm; this.next = -Infinity; }
+  sample(now) {
+    const beat = now >= this.next - 1e-6;   // tiny epsilon: fixed 1/50 s steps land beats exactly every 25 steps
+    if (beat) this.next = now + this.period;
+    const drop = beat && pmod(Math.round(now / this.period), 16) === 0;
+    const level = 0.45 + 0.35 * Math.sin(now * 0.7) ** 2 + (beat ? 0.2 : 0);
+    return [beat, drop, Math.min(1, level)];
+  }
+}
+
+// =====================================================================
+//  The model home (an invented floor plan, 1280x720 logical units)
+// =====================================================================
+const W = 1280, H = 720;
+const ROOMS = {
+  bedroom: { name: 'Bedroom', r: [190, 105, 400, 300], floor: 'carpet', label: [295, 285] },
+  bath: { name: 'Bath', r: [400, 105, 520, 300], floor: 'tile', label: [460, 222] },
+  office: { name: 'Office', r: [520, 105, 690, 300], floor: 'wood', label: [605, 285] },
+  hall: { name: 'Hallway', r: [190, 300, 690, 370], floor: 'wood', label: [255, 337] },
+  kitchen: { name: 'Kitchen', r: [690, 105, 880, 370], floor: 'tile', label: [785, 330] },
+  dining: { name: 'Dining', r: [880, 105, 1050, 370], floor: 'wood', label: [965, 352] },
+  garage: { name: 'Garage', r: [190, 370, 400, 565], floor: 'concrete', label: [295, 388] },
+  living: { name: 'Living Room', r: [400, 370, 800, 565], floor: 'wood', label: [560, 548] },
+  guest: { name: 'Guest Room', r: [800, 370, 1050, 565], floor: 'carpet', label: [880, 548] },
+  porch: { name: 'Porch', r: [520, 565, 690, 628], floor: 'deck', label: [605, 618], out: true },
+  patio: { name: 'Patio', r: [1050, 135, 1170, 365], floor: 'deck', label: [1110, 352], out: true },
+};
+// x, y, kind, room ; strips have x2,y2
+const LIGHTS = [
+  [295, 185, 'bulb', 'bedroom'], [222, 132, 'lamp', 'bedroom'], [222, 258, 'lamp', 'bedroom'],
+  [460, 160, 'bulb', 'bath'], [418, 116, 'strip', 'bath', 505, 116],
+  [605, 200, 'bulb', 'office'], [666, 124, 'lamp', 'office'],
+  [355, 335, 'bulb', 'hall'], [470, 335, 'bulb', 'hall'], [590, 335, 'bulb', 'hall'],
+  [745, 240, 'pendant', 'kitchen'], [785, 240, 'pendant', 'kitchen'], [825, 240, 'pendant', 'kitchen'],
+  [705, 116, 'strip', 'kitchen', 866, 116],
+  [965, 235, 'pendant', 'dining'], [1036, 126, 'lamp', 'dining'],
+  [295, 450, 'bulb', 'garage'], [295, 515, 'bulb', 'garage'],
+  [520, 455, 'bulb', 'living'], [680, 455, 'bulb', 'living'], [409, 425, 'strip', 'living', 409, 515],
+  [782, 388, 'lamp', 'living'], [782, 545, 'lamp', 'living'],
+  [925, 450, 'bulb', 'guest'], [1032, 395, 'lamp', 'guest'],
+  [548, 578, 'out', 'porch'], [662, 578, 'out', 'porch'],
+  [1110, 165, 'out', 'patio'], [1110, 250, 'out', 'patio'], [1110, 330, 'out', 'patio'],
+  [150, 175, 'garden', 'yard'], [1195, 470, 'garden', 'yard'], [470, 650, 'garden', 'yard'], [740, 650, 'garden', 'yard'],
+].map(([x, y, kind, room, x2, y2]) => ({ x, y, kind, room, x2, y2 }));
+const XY = LIGHTS.map(l => [l.x2 !== undefined ? (l.x + l.x2) / 2 : l.x, l.y2 !== undefined ? (l.y + l.y2) / 2 : l.y]);
+const N = LIGHTS.length;
+
+// =====================================================================
+//  Show: patterns, palettes, timeline
+// =====================================================================
+const SHOW = [
+  { pattern: 'House ripple', palette: 'Aurora' },
+  { pattern: 'Radar', palette: 'Neon' },
+  { pattern: 'Room hop', palette: 'Party' },
+  { pattern: 'Lighthouse', palette: 'Ocean' },
+  { pattern: 'Pinwheel', palette: 'Galaxy' },
+  { pattern: 'Matrix rain', palette: 'Matrix' },
+];
+const SEG = 3.0, XF = 0.8, LOOP = SHOW.length * SEG;   // 18 s, a whole number of beats
+const DT = 1 / 50, WARM = 4.0;                           // fixed engine step, warm-up before t=0
+const music = new FakeMusic(120);
+const renderers = SHOW.map((s, i) => new Renderer(N, Object.assign({}, DEFAULTS, s), i + 1, XY));
+const frames = SHOW.map(() => []);                       // cached per-step outputs (Float32Array)
+let simK = -1;
+function simulateTo(k) {                                 // sequential & cached
+  while (simK < k) {
+    simK++;
+    const now = -WARM + simK * DT;
+    const [beat, drop, level] = music.sample(now);
+    renderers.forEach((r, i) => {
+      const out = r.step(beat, drop, level, now), a = new Float32Array(N * 3);
+      for (let j = 0; j < N; j++) { a[j * 3] = out[j][0]; a[j * 3 + 1] = out[j][1]; a[j * 3 + 2] = out[j][2]; }
+      frames[i].push(a);
+    });
+  }
+}
+function colorsAt(i, t) {                                // pattern i at engine time t (may be negative)
+  const f = (t + WARM) / DT, k0 = Math.floor(f + 1e-9), fr = Math.min(1, Math.max(0, f - k0));
+  simulateTo(k0 + 1);
+  const a = frames[i][k0], b = frames[i][k0 + 1], o = new Float32Array(N * 3);
+  for (let j = 0; j < N * 3; j++) o[j] = a[j] + (b[j] - a[j]) * fr;
+  return o;
+}
+const smooth01 = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+function stateAt(t) {
+  t = pmod(t, LOOP);
+  const seg = Math.min(SHOW.length - 1, Math.floor(t / SEG)), local = t - seg * SEG;
+  let cols = colorsAt(seg, t), w = 0, nxt = (seg + 1) % SHOW.length;
+  if (local > SEG - XF) {
+    w = smooth01((local - (SEG - XF)) / XF);
+    const tn = seg + 1 === SHOW.length ? t - LOOP : t;    // last pattern fades into the first one's start
+    const c2 = colorsAt(nxt, tn);
+    for (let j = 0; j < N * 3; j++) cols[j] = cols[j] * (1 - w) + c2[j] * w;
+  }
+  return { t, seg, nxt, w, cols };
+}
+
+// =====================================================================
+//  Drawing
+// =====================================================================
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let scale = 1, floorLayer = null, wallLayer = null;
+const FONT = '"Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif';
+
+function srand(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function rectOf(room) { const [x0, y0, x1, y1] = ROOMS[room].r; return [x0, y0, x1 - x0, y1 - y0]; }
+
+function makeLayer() { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.setTransform(scale, 0, 0, scale, 0, 0); return [c, g]; }
+
+function buildFloor() {
+  const [c, g] = makeLayer(), rnd = srand(7);
+  // night garden
+  const bg = g.createRadialGradient(660, 360, 80, 660, 360, 780);
+  bg.addColorStop(0, '#0c1424'); bg.addColorStop(1, '#03050a');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(120,170,150,0.035)';
+  for (let i = 0; i < 1400; i++) { g.beginPath(); g.arc(rnd() * W, rnd() * H, 0.6 + rnd() * 1.3, 0, TAU); g.fill(); }
+  // front walk + driveway
+  g.fillStyle = '#10141c'; g.fillRect(580, 628, 50, 92);
+  g.fillStyle = '#0e1219'; g.fillRect(205, 565, 180, 155);
+  g.strokeStyle = 'rgba(255,255,255,0.04)'; g.lineWidth = 1;
+  for (let y = 585; y < 720; y += 26) { g.beginPath(); g.moveTo(205, y); g.lineTo(385, y); g.stroke(); }
+  // trees
+  for (const [x, y, r] of [[1205, 560, 46], [1225, 85, 40], [95, 405, 44], [1010, 668, 28], [820, 668, 26], [118, 590, 30]]) {
+    const tg = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    tg.addColorStop(0, '#16261f'); tg.addColorStop(1, '#0a1410');
+    g.fillStyle = tg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(140,200,170,0.10)'; g.lineWidth = 1.2; g.stroke();
+  }
+  // house shadow
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.85)'; g.shadowBlur = 40; g.shadowOffsetY = 10;
+  g.fillStyle = '#000'; g.fillRect(190, 105, 860, 460); g.restore();
+  // floors
+  const FLOORS = { wood: '#191713', carpet: '#17151c', tile: '#14171c', concrete: '#131518', deck: '#1a1712' };
+  for (const k in ROOMS) {
+    const R = ROOMS[k], [x, y, w, h] = rectOf(k);
+    g.fillStyle = FLOORS[R.floor]; g.fillRect(x, y, w, h);
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.strokeStyle = 'rgba(255,255,255,0.035)'; g.lineWidth = 1;
+    if (R.floor === 'wood' || R.floor === 'deck') {
+      const step = R.floor === 'deck' ? 10 : 13;
+      if (k === 'hall' || k === 'porch') { for (let yy = y; yy < y + h; yy += step) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); } }
+      else { for (let xx = x; xx < x + w; xx += step) { g.beginPath(); g.moveTo(xx, y); g.lineTo(xx, y + h); g.stroke(); } }
+    } else if (R.floor === 'tile') {
+      for (let xx = x; xx < x + w; xx += 22) { g.beginPath(); g.moveTo(xx, y); g.lineTo(xx, y + h); g.stroke(); }
+      for (let yy = y; yy < y + h; yy += 22) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); }
+    } else if (R.floor === 'concrete') {
+      g.fillStyle = 'rgba(255,255,255,0.03)';
+      for (let i = 0; i < 260; i++) g.fillRect(x + rnd() * w, y + rnd() * h, 1.2, 1.2);
+    }
+    g.restore();
+  }
+  // furniture (soft, catches the light)
+  const F = 'rgba(255,255,255,0.07)', S = 'rgba(255,255,255,0.16)';
+  const piece = (x, y, w, h, r = 4, fill = F) => { rr(g, x, y, w, h, r); g.fillStyle = fill; g.fill(); g.strokeStyle = S; g.lineWidth = 1; g.stroke(); };
+  const round = (x, y, r, fill = F) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = fill; g.fill(); g.strokeStyle = S; g.lineWidth = 1; g.stroke(); };
+  // bedroom
+  piece(204, 150, 120, 96, 6); piece(208, 158, 26, 36, 5); piece(208, 202, 26, 36, 5); piece(250, 150, 74, 96, 4, 'rgba(255,255,255,0.05)');
+  piece(330, 112, 60, 24, 3);
+  // bath
+  piece(410, 236, 100, 54, 16); piece(470, 148, 40, 0.1, 0); round(430, 170, 10);
+  // office
+  piece(616, 112, 66, 30, 3); round(640, 160, 11); piece(530, 112, 22, 70, 2);
+  // kitchen
+  piece(692, 107, 186, 22, 2); piece(855, 129, 23, 120, 2); piece(725, 218, 120, 44, 5);
+  for (const x of [740, 770, 800, 830]) round(x, 276, 7);
+  // dining
+  piece(922, 195, 86, 82, 8); for (const [x, y] of [[910, 215], [910, 257], [1020, 215], [1020, 257], [950, 185], [980, 185], [950, 287], [980, 287]]) round(x, y, 7);
+  // garage: car
+  rr(g, 245, 420, 100, 130, 24); g.fillStyle = 'rgba(255,255,255,0.06)'; g.fill(); g.strokeStyle = S; g.stroke();
+  rr(g, 258, 448, 74, 26, 8); g.fillStyle = 'rgba(160,190,230,0.10)'; g.fill();
+  rr(g, 258, 510, 74, 18, 6); g.fillStyle = 'rgba(160,190,230,0.08)'; g.fill();
+  // living
+  g.beginPath(); g.ellipse(560, 470, 105, 62, 0, 0, TAU); g.fillStyle = 'rgba(255,255,255,0.035)'; g.fill();
+  piece(640, 410, 36, 120, 10); piece(500, 445, 60, 50, 6); piece(440, 395, 40, 34, 8); piece(440, 505, 40, 34, 8);
+  // guest
+  piece(950, 412, 92, 110, 6); piece(1014, 418, 24, 98, 5, 'rgba(255,255,255,0.05)'); piece(830, 380, 50, 24, 3);
+  // patio
+  piece(1066, 190, 32, 56, 8); piece(1066, 270, 32, 56, 8); round(1140, 215, 14); round(1140, 300, 14);
+  // porch steps
+  g.strokeStyle = 'rgba(255,255,255,0.07)'; for (const y of [600, 612]) { g.beginPath(); g.moveTo(572, y); g.lineTo(638, y); g.stroke(); }
+  return c;
+}
+
+function buildWalls() {
+  const [c, g] = makeLayer();
+  g.lineCap = 'square';
+  const seg = (x0, y0, x1, y1, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  const EXT = 'rgba(206,218,238,0.82)', INT = 'rgba(196,210,232,0.62)';
+  // exterior
+  g.strokeStyle = EXT; g.lineWidth = 7; g.strokeRect(190, 105, 860, 460);
+  // interior
+  seg(190, 300, 690, 300, 4, INT); seg(400, 105, 400, 300, 4, INT); seg(520, 105, 520, 300, 4, INT);
+  seg(690, 105, 690, 370, 4, INT); seg(880, 105, 880, 370, 4, INT); seg(190, 370, 1050, 370, 4, INT);
+  seg(400, 370, 400, 565, 4, INT); seg(800, 370, 800, 565, 4, INT);
+  // outdoor outlines (porch / patio decks)
+  g.strokeStyle = 'rgba(200,212,232,0.28)'; g.lineWidth = 2;
+  g.strokeRect(520, 565, 170, 63); g.strokeRect(1050, 135, 120, 230);
+  // openings & doors (erase wall)
+  g.save(); g.globalCompositeOperation = 'destination-out';
+  const gaps = [[330, 296, 40, 8], [440, 296, 34, 8], [570, 296, 40, 8], [300, 366, 40, 8], [430, 366, 230, 8],
+    [686, 315, 8, 40], [700, 366, 90, 8], [876, 150, 8, 180], [796, 465, 8, 40], [580, 560, 48, 12],
+    [1045, 200, 12, 100], [210, 560, 170, 12]];
+  for (const [x, y, w, h] of gaps) g.fillRect(x, y, w, h);
+  g.restore();
+  // windows on exterior walls
+  g.strokeStyle = 'rgba(150,190,240,0.55)'; g.lineWidth = 1.2;
+  const win = (x0, y0, x1, y1) => { for (const o of [-2.2, 2.2]) { g.beginPath(); if (y0 === y1) { g.moveTo(x0, y0 + o); g.lineTo(x1, y1 + o); } else { g.moveTo(x0 + o, y0); g.lineTo(x1 + o, y1); } g.stroke(); } };
+  g.save(); g.globalCompositeOperation = 'destination-out';
+  const wins = [[250, 105, 340, 105], [560, 105, 650, 105], [920, 105, 1010, 105], [190, 160, 190, 240], [450, 565, 530, 565],
+    [700, 565, 770, 565], [870, 565, 980, 565], [1050, 420, 1050, 520]];
+  for (const w of wins) g.fillRect(Math.min(w[0], w[2]) - 3, Math.min(w[1], w[3]) - 3, Math.abs(w[2] - w[0]) + 6, Math.abs(w[3] - w[1]) + 6);
+  g.restore();
+  for (const w of wins) win(...w);
+  // garage door (segmented) + front door + patio slider
+  g.strokeStyle = 'rgba(200,212,232,0.45)'; g.lineWidth = 3; g.setLineDash([16, 5]);
+  g.beginPath(); g.moveTo(212, 565); g.lineTo(378, 565); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = 'rgba(200,212,232,0.5)'; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(1050, 202); g.lineTo(1050, 250); g.moveTo(1054, 248); g.lineTo(1054, 298); g.stroke();
+  // door swings
+  g.strokeStyle = 'rgba(200,212,232,0.32)'; g.lineWidth = 1;
+  const swing = (hx, hy, r, a0, a1) => { g.beginPath(); g.moveTo(hx, hy); g.arc(hx, hy, r, a0, a1); g.closePath(); g.stroke(); };
+  swing(330, 300, 38, -Math.PI / 2, 0); swing(440, 300, 32, -Math.PI / 2, 0); swing(610, 300, 38, Math.PI, 1.5 * Math.PI);
+  swing(300, 370, 38, 0, Math.PI / 2); swing(690, 315, 38, 0, Math.PI / 2); swing(800, 505, 38, -Math.PI, -Math.PI / 2);
+  swing(580, 565, 46, -Math.PI / 2, 0);
+  // labels
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `600 11.5px ${FONT}`;
+  for (const k in ROOMS) {
+    const R = ROOMS[k]; const txt = R.name.toUpperCase().split('').join(' ');
+    g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillText(txt, R.label[0] + 0.8, R.label[1] + 1);
+    g.fillStyle = R.out ? 'rgba(196,210,230,0.62)' : 'rgba(214,224,240,0.74)'; g.fillText(txt, R.label[0], R.label[1]);
+  }
+  return c;
+}
+
+// light regions: interior lights stay inside their room; outdoor lights light everything outside the house
+function clipFor(l) {
+  ctx.beginPath();
+  if (ROOMS[l.room] && !ROOMS[l.room].out) { const [x, y, w, h] = rectOf(l.room); ctx.rect(x, y, w, h); }
+  else { ctx.rect(0, 0, W, H); ctx.rect(190, 105, 860, 460); }
+  ctx.clip('evenodd');
+}
+const RADIUS = { bulb: 140, pendant: 105, lamp: 95, strip: 68, out: 95, garden: 90 };
+
+function glow(x, y, r, rgb, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  const c = `${rgb[0]},${rgb[1]},${rgb[2]}`;
+  g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(0.25, `rgba(${c},${a * 0.55})`);
+  g.addColorStop(0.6, `rgba(${c},${a * 0.16})`); g.addColorStop(1, `rgba(${c},0)`);
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+function lightInfo(cols, j) {
+  const r = cols[j * 3], g = cols[j * 3 + 1], b = cols[j * 3 + 2], I = Math.max(r, g, b, 1e-4);
+  const a = Math.min(1, Math.pow(Math.min(1, I / 0.9), 1.15));
+  return { hue: [Math.round(r / I * 255), Math.round(g / I * 255), Math.round(b / I * 255)], a };
+}
+function samplesOf(l) {
+  if (l.kind !== 'strip') return [[l.x, l.y]];
+  const out = []; for (let s = 0; s <= 4; s++) out.push([l.x + (l.x2 - l.x) * s / 4, l.y + (l.y2 - l.y) * s / 4]); return out;
+}
+
+function drawFrame(t) {
+  const S = stateAt(t), cols = S.cols;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(floorLayer, 0, 0);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  const info = LIGHTS.map((_, j) => lightInfo(cols, j));
+  // 1) light pooling on floors (additive, clipped to the room)
+  ctx.globalCompositeOperation = 'lighter';
+  LIGHTS.forEach((l, j) => {
+    const { hue, a } = info[j]; if (a < 0.01) return;
+    ctx.save(); clipFor(l);
+    const sm = samplesOf(l), R = RADIUS[l.kind];
+    for (const [x, y] of sm) glow(x, y, R, hue, a * 0.9 / Math.sqrt(sm.length));
+    ctx.restore();
+    // faint spill that crosses walls (atmosphere)
+    glow(XY[j][0], XY[j][1], R * 2.0, hue, a * 0.09);
+  });
+  // 2) walls + labels
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(wallLayer, 0, 0); ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  // 3) fixtures + bulb halos
+  LIGHTS.forEach((l, j) => {
+    const { hue, a } = info[j];
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = 'rgba(225,232,245,0.28)'; ctx.lineWidth = 1.2;
+    if (l.kind === 'strip') {
+      ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(225,232,245,0.22)'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.x2, l.y2); ctx.stroke();
+    } else {
+      const fr = { bulb: 7, pendant: 6, lamp: 8.5, out: 5, garden: 4.5 }[l.kind];
+      ctx.beginPath(); ctx.arc(l.x, l.y, fr, 0, TAU); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    const core = hue.map(c => Math.round(c + (255 - c) * 0.5 * a));
+    if (l.kind === 'strip') {
+      for (const [x, y] of samplesOf(l)) glow(x, y, 22, hue, a * 0.6);
+      ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(${core},${0.15 + 0.85 * a})`; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.x2, l.y2); ctx.stroke();
+    } else {
+      glow(l.x, l.y, l.kind === 'garden' ? 40 : 56, hue, a * 0.28);
+      glow(l.x, l.y, l.kind === 'garden' ? 20 : 26, hue, a * 0.95);
+      ctx.fillStyle = `rgba(${core},${0.18 + 0.82 * a})`;
+      ctx.beginPath(); ctx.arc(l.x, l.y, l.kind === 'lamp' ? 5.5 : 4.5, 0, TAU); ctx.fill();
+    }
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  drawOverlay(S);
+}
+
+function palSwatches(name) { return PALETTES[name].map(([h, s]) => hsvToRgb(h, s, 1).map(c => Math.round(c * 255))); }
+function drawOverlay(S) {
+  const t = S.t;
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  // wordmark (top-left)
+  const sw = palSwatches(SHOW[S.w > 0.5 ? S.nxt : S.seg].palette);
+  for (let i = 0; i < 3; i++) {
+    const c = sw[i % sw.length]; ctx.fillStyle = `rgb(${c})`;
+    ctx.beginPath(); ctx.arc(46 + i * 11, 47, 4.2, 0, TAU); ctx.fill();
+  }
+  ctx.fillStyle = '#eef2fa'; ctx.font = `600 21px ${FONT}`; ctx.fillText('Hue Music Lights', 84, 54);
+  ctx.fillStyle = 'rgba(200,212,232,0.62)'; ctx.font = `400 12.5px ${FONT}`;
+  ctx.fillText('Pattern engine preview  ·  model home', 42, 76);
+  // BPM + beat indicator (top-right)
+  const bp = pmod(t, 0.5) / 0.5, pulse = Math.exp(-bp * 5), beatN = Math.floor(pmod(t, LOOP) / 0.5 + 1e-6) % 4;
+  ctx.textAlign = 'right'; ctx.fillStyle = '#eef2fa'; ctx.font = `600 17px ${FONT}`;
+  ctx.fillText('120 BPM', 1238, 54);
+  const bx = 1238 - ctx.measureText('120 BPM').width - 22;
+  ctx.globalCompositeOperation = 'lighter';
+  glow(bx, 48, 16 + 8 * pulse, [255, 255, 255], 0.35 * pulse);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.65 * pulse})`;
+  ctx.beginPath(); ctx.arc(bx, 48, 4.5 + 2.5 * pulse, 0, TAU); ctx.fill();
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = i === beatN ? `rgba(255,255,255,${0.5 + 0.5 * pulse})` : 'rgba(255,255,255,0.18)';
+    rr(ctx, 1238 - (4 - i) * 22 + 4, 66, 16, 4, 2); ctx.fill();
+  }
+  ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(200,212,232,0.62)'; ctx.font = `400 12.5px ${FONT}`;
+  ctx.fillText('simulated music', 1238, 90);
+  // pattern + palette (bottom-left), crossfading names
+  const idx = S.w > 0.5 ? S.nxt : S.seg, alpha = S.w > 0 ? Math.abs(1 - 2 * S.w) : 1;
+  const it = SHOW[idx];
+  ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(200,212,232,0.6)'; ctx.font = `600 11px ${FONT}`;
+  ctx.fillText('PATTERN'.split('').join(' '), 42, 645);
+  ctx.fillStyle = '#f3f6fc'; ctx.font = `600 27px ${FONT}`; ctx.fillText(it.pattern, 42, 676);
+  const pw = ctx.measureText(it.pattern).width;
+  ctx.fillStyle = 'rgba(200,212,232,0.75)'; ctx.font = `400 14px ${FONT}`;
+  let x = 42 + pw + 16; ctx.fillText(it.palette, x, 676); x += ctx.measureText(it.palette).width + 10;
+  for (const c of palSwatches(it.palette)) { ctx.fillStyle = `rgb(${c})`; ctx.beginPath(); ctx.arc(x + 5, 671, 4.5, 0, TAU); ctx.fill(); x += 13; }
+  ctx.restore();
+  // progress (bottom-right)
+  for (let i = 0; i < SHOW.length; i++) {
+    const on = i === S.seg ? 1 - S.w : (i === S.nxt ? S.w : 0);
+    const prog = i === S.seg ? Math.min(1, (t - S.seg * SEG) / SEG) : 0;
+    const x0 = 1238 - (SHOW.length - i) * 30 + 6;
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; rr(ctx, x0, 670, 24, 4, 2); ctx.fill();
+    ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.5 * on})`; rr(ctx, x0, 670, 24 * (i === S.seg ? prog : on), 4, 2); ctx.fill();
+  }
+}
+
+// =====================================================================
+//  Sizing, live loop, deterministic time control
+// =====================================================================
+let lastT = 0;
+function resize() {
+  const wrap = document.getElementById('wrap'), cw = wrap.clientWidth, ch = wrap.clientHeight;
+  const cssW = Math.max(1, Math.min(cw, ch * 16 / 9)), cssH = cssW * 9 / 16, dpr = window.devicePixelRatio || 1;
+  cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
+  cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+  scale = cv.width / W;
+  floorLayer = buildFloor(); wallLayer = buildWalls();
+  drawFrame(lastT);
+}
+let raf = 0, live = true, t0 = null;
+function tick(ts) {
+  if (!live) return;
+  if (t0 === null) t0 = ts;
+  lastT = pmod((ts - t0) / 1000, LOOP);
+  drawFrame(lastT);
+  raf = requestAnimationFrame(tick);
+}
+window.__setTime = (sec) => {
+  if (live) { live = false; cancelAnimationFrame(raf); }
+  lastT = sec; drawFrame(sec);
+  return true;
+};
+window.__loopLength = LOOP;
+window.addEventListener('resize', resize);
+resize();
+raf = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
