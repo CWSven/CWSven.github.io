@@ -54,6 +54,13 @@
   .platform h3.group { margin: 16px 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
     font-size: 17px; color: var(--text); display: flex; align-items: center; gap: 8px; }
   .platform .count { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 400; }
+  .how { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; margin: 0 0 8px; }
+  .how h3 { font-size: 18px; margin: 0 0 12px; }
+  .how .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; margin: 0 0 12px; padding: 0; list-style: none; counter-reset: step; }
+  .how .steps li { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; color: var(--body); font-size: 15px; counter-increment: step; }
+  .how .steps li::before { content: counter(step); display: block; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  .how .steps b { color: var(--text); }
+  .how p { margin: 0; color: var(--body); }
   .featured { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; background: var(--panel);
     border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
   .featured video { width: 100%; border-radius: 10px; background: var(--media-bg); display: block; }
@@ -191,6 +198,16 @@
   <div class="wrap">
     <h2>Projects</h2>
     <p class="sub">Personal projects I built with AI coding tools.</p>
+
+    <div class="how">
+      <h3>How I work with AI</h3>
+      <ol class="steps">
+        <li><b>I set the goal.</b> What the app should do, and the edge cases that matter.</li>
+        <li><b>AI writes the code.</b> Each change comes back as a working build.</li>
+        <li><b>I test every build.</b> On real devices, the way I’d test a release, and report the bugs and changes for the next round.</li>
+      </ol>
+      <p>Rounds often take minutes, not sprints. In my experience, this loop has delivered tested software faster than any development cycle I’ve worked in, and my QA background is what keeps the quality up at that speed.</p>
+    </div>
 
     <div class="platform windows">
     <h3 class="group">Windows apps <span class="count">2 apps</span></h3>
