@@ -92,6 +92,10 @@
     overflow: hidden; background: var(--media-bg); cursor: zoom-in; scroll-snap-align: start; }
   .phone-row button:hover, .phone-row button:focus-visible { border-color: var(--accent); outline: none; }
   .phone-row img { width: 100%; display: block; }
+  .phone-row figure { margin: 0; flex: 0 0 auto; width: 152px; scroll-snap-align: start; }
+  .phone-row figure button { width: 100%; }
+  .sec-shots { margin-top: 20px; }
+  .phone-row[hidden] { display: none; }
   .phone-row figcaption, .phone-cap { font-size: 12px; color: var(--muted); text-align: center; padding: 8px 4px 2px; }
   .android-feature { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; background: var(--panel);
     border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
@@ -319,6 +323,24 @@
         </ul>
         <div class="qa"><b>Reliability:</b> the alert service restarts after a reboot or app update.</div>
         <!--SECURITY-SHOTS-->
+        <div class="sec-shots">
+        <div class="theme-toggle" role="group" aria-label="App theme">
+          <button type="button" data-theme="midnight" aria-pressed="true">Dark theme</button>
+          <button type="button" data-theme="daylight" aria-pressed="false">Light theme</button>
+        </div>
+        <div class="phone-row" data-gallery="sec-midnight" data-theme="midnight">
+          <figure><button type="button" data-src="media/security-home-midnight.jpg" data-alt="Security app in a dark theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras"><img src="media/security-home-midnight.jpg" alt="Security app in a dark theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras" loading="lazy"></button><figcaption>Home: camera grid and recent alerts</figcaption></figure>
+          <figure><button type="button" data-src="media/security-alerts-midnight.jpg" data-alt="Security app in a dark theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras"><img src="media/security-alerts-midnight.jpg" alt="Security app in a dark theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras" loading="lazy"></button><figcaption>Alerts by day</figcaption></figure>
+          <figure><button type="button" data-src="media/security-filtered-midnight.jpg" data-alt="Security app in a dark theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras"><img src="media/security-filtered-midnight.jpg" alt="Security app in a dark theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras" loading="lazy"></button><figcaption>Filtered to one camera</figcaption></figure>
+        </div>
+        <div class="phone-row" data-gallery="sec-daylight" data-theme="daylight" hidden>
+          <figure><button type="button" data-src="media/security-home-daylight.jpg" data-alt="Security app in a light theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras"><img src="media/security-home-daylight.jpg" alt="Security app in a light theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras" loading="lazy"></button><figcaption>Home: camera grid and recent alerts</figcaption></figure>
+          <figure><button type="button" data-src="media/security-alerts-daylight.jpg" data-alt="Security app in a light theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras"><img src="media/security-alerts-daylight.jpg" alt="Security app in a light theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras" loading="lazy"></button><figcaption>Alerts by day</figcaption></figure>
+          <figure><button type="button" data-src="media/security-filtered-daylight.jpg" data-alt="Security app in a light theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras"><img src="media/security-filtered-daylight.jpg" alt="Security app in a light theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras" loading="lazy"></button><figcaption>Filtered to one camera</figcaption></figure>
+        </div>
+        <p class="phone-cap">Screens from a demo build with made-up cameras. Click to enlarge.</p>
+        </div>
+        <!--/SECURITY-SHOTS-->
       </div>
     </article>
     </div>
