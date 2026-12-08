@@ -54,7 +54,7 @@
   .platform h3.group { margin: 16px 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
     font-size: 17px; color: var(--text); display: flex; align-items: center; gap: 8px; }
   .platform .count { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 400; }
-  .how { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; margin: 0 0 8px; }
+  .how { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; margin: 0 0 12px; }
   .how h3 { font-size: 18px; margin: 0 0 12px; }
   .how .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; margin: 0 0 12px; padding: 0; list-style: none; counter-reset: step; }
   .how .steps li { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; color: var(--body); font-size: 15px; counter-increment: step; }
@@ -216,6 +216,18 @@
         <div><b>4</b>store releases in 10 days of AI Media Detector</div>
       </div>
       <p>In my experience, this loop has delivered tested software faster than any development cycle I’ve worked in.</p>
+    </div>
+
+    <div class="how">
+      <h3>Behind the videos</h3>
+      <p class="how-lead">I’ve also started exploring video. I directed the videos on this page: I wrote each brief, set the look, and reviewed every cut with notes for the next version.</p>
+      <ol class="steps">
+        <li><b>Script and storyboard.</b> Scenes planned shot by shot.</li>
+        <li><b>Scenes drawn in code.</b> With made-up data, so nothing private appears.</li>
+        <li><b>Narration and captions.</b> An offline AI voice, with captions timed to it.</li>
+        <li><b>Review and render.</b> Preview stills checked before each full render, then encoded with ffmpeg.</li>
+      </ol>
+      <p>The Letter Validator explainer went through about six full re-renders before it was done.</p>
     </div>
 
     <div class="platform windows">
