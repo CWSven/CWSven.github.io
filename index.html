@@ -73,6 +73,49 @@
   .links { display: flex; gap: 14px; font-size: 14px; margin-top: 12px; }
   .soon { font-size: 13px; color: var(--muted); font-style: italic; }
 
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin: 12px 0 0; }
+  .thumbs button { padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000;
+    cursor: zoom-in; width: 100%; aspect-ratio: 16 / 10; transition: border-color .15s, transform .15s; }
+  .thumbs button:hover, .thumbs button:focus-visible { border-color: var(--accent); transform: translateY(-1px); outline: none; }
+  .thumbs img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+  .card .thumbs { margin: -4px 0 14px; }
+  .card .thumbs { grid-template-columns: repeat(3, 1fr); }
+  .thumbs-label { font-size: 12px; color: var(--muted); margin: 14px 0 0; }
+  img.shot, .featured img.hero-shot { cursor: zoom-in; }
+  .featured .media { min-width: 0; }
+  .featured video { aspect-ratio: 16 / 9; object-fit: cover; }
+  .live-link { font-size: 13px; margin-top: 8px; display: inline-block; }
+  .phone-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  .phone-row button { flex: 0 0 auto; width: 150px; padding: 0; border: 1px solid var(--line); border-radius: 18px;
+    overflow: hidden; background: #000; cursor: zoom-in; scroll-snap-align: start; }
+  .phone-row button:hover, .phone-row button:focus-visible { border-color: var(--accent); outline: none; }
+  .phone-row img { width: 100%; display: block; }
+  .phone-row figcaption, .phone-cap { font-size: 12px; color: var(--muted); text-align: center; padding: 6px 4px 2px; }
+  .android-feature { display: grid; grid-template-columns: 220px 1fr; gap: 26px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .android-feature + .android-feature { margin-top: 20px; }
+  .android-feature .phone { border-radius: 22px; overflow: hidden; border: 1px solid var(--line); cursor: zoom-in;
+    padding: 0; background: #000; align-self: start; }
+  .android-feature .phone img { width: 100%; display: block; }
+  .android-feature h4 { font-size: 20px; margin: 0 0 6px; }
+  .android-feature p { margin: 0 0 12px; color: #cdd5e2; }
+  .android-feature .body { display: flex; flex-direction: column; min-width: 0; }
+  .android-feature.wide { grid-template-columns: 1fr; }
+  .theme-toggle { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 99px;
+    background: var(--panel-2); margin: 0 0 12px; }
+  .theme-toggle button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    padding: 4px 12px; border-radius: 99px; cursor: pointer; }
+  .theme-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+  dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; color: var(--text); }
+  dialog.lightbox::backdrop { background: rgba(5,8,14,.88); }
+  dialog.lightbox img { max-width: 96vw; max-height: 84vh; display: block; margin: 0 auto; border-radius: 10px; }
+  dialog.lightbox .lb-bar { display: flex; align-items: center; gap: 12px; justify-content: center; margin-top: 10px; }
+  dialog.lightbox .lb-cap { font-size: 14px; color: #cdd5e2; max-width: 70ch; text-align: center; }
+  dialog.lightbox button { background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 99px; width: 38px; height: 38px; font-size: 18px; cursor: pointer; flex: 0 0 auto; }
+  dialog.lightbox .lb-close { position: fixed; top: 16px; right: 16px; }
+
   .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
   .skills div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
   .skills h4 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
@@ -95,6 +138,8 @@
   @media (max-width: 820px) {
     .platform { padding: 6px 14px 18px; }
     .featured { grid-template-columns: 1fr; }
+    .android-feature { grid-template-columns: 1fr; }
+    .android-feature .phone { max-width: 260px; }
     nav ul { gap: 14px; }
     nav ul li.hide-sm { display: none; }
     header.hero { padding: 56px 0 44px; }
@@ -140,10 +185,21 @@
     <div class="platform windows">
     <h3 class="group">Windows apps <span class="count">2 apps</span></h3>
     <div class="featured">
+      <div class="media">
       <video controls preload="none" poster="media/letter-validator-poster.jpg">
         <source src="media/letter-validator.mp4" type="video/mp4">
         Your browser can't play this video. <a href="media/letter-validator.mp4">Download it</a>.
       </video>
+        <p class="thumbs-label">Screenshots from a made-up test bench (no real letters):</p>
+        <div class="thumbs" data-gallery="lv">
+          <button type="button" data-src="media/letter-validator-main.jpg" data-alt="Letter Validator main screen: a template, inserts, images and four sample letters selected, ready to compare"><img src="media/letter-validator-main.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/letter-validator-results.jpg" data-alt="Results table comparing four sample letters against a template, with match scores, differences and errors"><img src="media/letter-validator-results.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/letter-validator-side-by-side.jpg" data-alt="Side-by-side comparison of the template and a produced letter, with changed words highlighted"><img src="media/letter-validator-side-by-side.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/letter-validator-step-through.jpg" data-alt="Step-through view showing one difference at a time, template beside sample"><img src="media/letter-validator-step-through.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/letter-validator-page-preview.jpg" data-alt="Page preview of a sample letter with each difference boxed on the page"><img src="media/letter-validator-page-preview.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/letter-validator-language-checks.jpg" data-alt="Language checks on a Spanish letter flagging missing ¿ and ¡ marks"><img src="media/letter-validator-language-checks.jpg" alt="" loading="lazy"></button>
+        </div>
+      </div>
       <div>
         <h4>Letter Validator</h4>
         <div class="tags"><span class="tag">Windows</span><span class="tag">PowerShell</span><span class="tag">JavaScript</span><span class="tag">PDF / Word parsing</span></div>
@@ -156,11 +212,30 @@
         <div class="qa"><b>QA angle:</b> it speeds up letter review that would otherwise be done by eye, and I used it to find issues with letters generated in a test environment. It comes with a test bench of sample letters that have deliberate mistakes, so every check can be shown to work.</div>
       </div>
     </div>
-    <div class="grid" style="margin-top:20px">
-      <article class="card">
+    <div class="featured" style="margin-top:20px">
+      <div class="media">
+      <video autoplay muted loop playsinline preload="metadata" poster="media/hue-model-home-poster.jpg" aria-label="Animated floor plan of a model home at night. Its smart lights change color in sync with 120 BPM music, cycling through Hue Music Lights patterns: House ripple, Radar, Room hop, Lighthouse, Pinwheel and Matrix rain.">
+        <source src="media/hue-model-home.mp4" type="video/mp4">
+      </video>
+        <a class="live-link" href="media/hue-model-home.html">Open the live version of this light show &rarr;</a>
+        <p class="thumbs-label">The app itself:</p>
+        <div class="thumbs" data-gallery="hue">
+          <button type="button" data-src="media/hue-music-lights-main.jpg" data-alt="Hue Music Lights main window: a gallery of animated light-pattern previews beside the color scheme picker, with music sync running"><img src="media/hue-music-lights-main.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/hue-music-lights-house-view.jpg" data-alt="House view: a floor plan with a colored dot for each smart light, glowing in time with the music"><img src="media/hue-music-lights-house-view.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/hue-music-lights-beat-generator.jpg" data-alt="Beat generator: a drum-machine grid that drives the lights without any music playing"><img src="media/hue-music-lights-beat-generator.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/hue-music-lights-visualizers.jpg" data-alt="Gallery of screen visualizer styles that turn monitors into extra lights"><img src="media/hue-music-lights-visualizers.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/hue-music-lights-presets.jpg" data-alt="Preset library: over 150 named looks grouped by type and season"><img src="media/hue-music-lights-presets.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/hue-music-lights-setup.jpg" data-alt="Lights and setup: a demo Hue bridge with each light set to flash on the beat or fade with the mood"><img src="media/hue-music-lights-setup.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/hue-music-lights-neon-synth.jpg" data-alt="The app in the Neon Synth skin, purple with neon pink accents"><img src="media/hue-music-lights-neon-synth.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/hue-music-lights-hifi-wood.jpg" data-alt="The app in the Hi-Fi Wood skin, showing the house map and screen settings"><img src="media/hue-music-lights-hifi-wood.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/hue-music-lights-mini-player.jpg" data-alt="Compact mini player that floats over other windows"><img src="media/hue-music-lights-mini-player.jpg" alt="" loading="lazy"></button>
+        </div>
+      </div>
+      <div>
         <h4>Hue Music Lights</h4>
         <div class="tags"><span class="tag">Windows</span><span class="tag">Python</span><span class="tag">Hue API</span><span class="tag">HTML / CSS / JS UI</span></div>
         <p>Makes Philips Hue lights dance to any music in the room through a microphone, about 50 times a second. Turns monitors into music visualizers that follow the light show.</p>
+        <p class="muted" style="font-size:14px">The animation shows the app's real pattern math running on a made-up model home.</p>
         <ul class="points">
           <li>Works across several Hue bridges, getting past Hue's 10-light limit</li>
           <li>81 patterns, 100 color palettes, 45 visualizer styles and 12 skins</li>
@@ -168,7 +243,7 @@
           <li>Ships as a single .exe</li>
         </ul>
         <div class="qa"><b>QA angle:</b> a built-in beat generator gives repeatable input, so patterns can be tested without live music.</div>
-      </article>
+      </div>
     </div>
 
     </div>
@@ -177,9 +252,14 @@
     <h3 class="group">Browser extensions <span class="count">3 extensions</span></h3>
     <div class="grid">
       <article class="card">
-        <img class="shot" src="media/ai-media-detector.jpg" alt="AI Media Detector outlining AI-generated images in a social feed, with the AI Scan results window open" loading="lazy">
+        <img class="shot" src="media/ai-media-detector-scan.jpg" data-gallery="amd" alt="AI Scan panel listing every AI-generated image found on a social feed, with flagged posts outlined" loading="lazy">
         <h4>AI Media Detector</h4>
         <div class="tags"><span class="tag">Chrome Web Store</span><span class="tag">JavaScript</span><span class="tag">C2PA / IPTC metadata</span></div>
+        <div class="thumbs" data-gallery="amd">
+          <button type="button" data-src="media/ai-media-detector-scan.jpg" data-alt="AI Scan panel listing every AI-generated image found on a social feed, with flagged posts outlined"><img src="media/ai-media-detector-scan.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/ai-media-detector-summary.jpg" data-alt="Detection Summary popup explaining why an image was flagged as AI-generated"><img src="media/ai-media-detector-summary.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/ai-media-detector-night-drive.jpg" data-alt="Night Drive mode: a retro arcade game that drives over the AI images found on the page"><img src="media/ai-media-detector-night-drive.jpg" alt="" loading="lazy"></button>
+        </div>
         <p>Puts a colored border around AI-generated images and videos as you browse and explains why each one was flagged. AI Scan scrolls a whole page and lists every AI image it found, with CSV export.</p>
         <ul class="points">
           <li>Reads Content Credentials (C2PA), IPTC labels and generator settings saved in files</li>
@@ -189,9 +269,14 @@
         <div class="links"><a href="https://chromewebstore.google.com/detail/ai-media-detector/kklgbpfnfclabplojbefnpefolghefcc">Chrome Web Store</a></div>
       </article>
       <article class="card">
-        <img class="shot" src="media/scam-spotter.jpg" alt="Scam Spotter warning card on a marketplace listing, explaining why the listing is likely a scam" loading="lazy">
+        <img class="shot" src="media/scam-spotter-marketplace.jpg" data-gallery="ss" alt="Marketplace search results with suspicious listings outlined and a Scams Scan panel ranking them by risk" loading="lazy">
         <h4>Scam Spotter</h4>
         <div class="tags"><span class="tag">Browser extension</span><span class="tag">JavaScript</span></div>
+        <div class="thumbs" data-gallery="ss">
+          <button type="button" data-src="media/scam-spotter-marketplace.jpg" data-alt="Marketplace search results with suspicious listings outlined and a Scams Scan panel ranking them by risk"><img src="media/scam-spotter-marketplace.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/scam-spotter-prices.jpg" data-alt="Typical prices settings: price ranges learned from listings, used to flag too-cheap offers"><img src="media/scam-spotter-prices.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/scam-spotter-appearance.jpg" data-alt="Appearance settings for the scan window, warning card and alert outlines"><img src="media/scam-spotter-appearance.jpg" alt="" loading="lazy"></button>
+        </div>
         <p>Flags scam warning signs on Facebook Marketplace, OfferUp, Craigslist, eBay and Etsy listings and rentals. Each flagged listing gets a red or amber outline and a card that explains exactly why.</p>
         <ul class="points">
           <li>Model-by-model price checks against a list that also learns local prices</li>
@@ -202,7 +287,7 @@
         <div class="links"><a href="https://github.com/CWSven/scam-spotter-prices">Price list repo</a></div>
       </article>
       <article class="card">
-        <img class="shot" src="media/free-coverage.jpg" alt="Free Coverage banner showing free articles about the same news story" loading="lazy">
+        <img class="shot" src="media/free-coverage-marquee.jpg" alt="Free Coverage: hit a paywall, and one click finds the same story from free news sources" loading="lazy">
         <h4>Free Coverage</h4>
         <div class="tags"><span class="tag">Browser extension</span><span class="tag">JavaScript</span></div>
         <p>Hit a paywall? Free Coverage finds the same news story from publishers you can read for free. Hover a paywalled link, right-click it, or click the button on a paywalled article.</p>
@@ -214,14 +299,17 @@
 
     <div class="platform android">
     <h3 class="group">Android apps <span class="count">2 apps</span></h3>
-    <div class="grid">
-      <article class="card">
+    <article class="android-feature">
+      <button type="button" class="phone" data-src="media/foragers-almanac-sightings.jpg" data-alt="Forager's Almanac map on a made-up demo area, showing a heat map of spring morel sightings around a trail, with saved find pins"><img src="media/foragers-almanac-sightings.jpg" alt="Forager's Almanac map on a made-up demo area, showing a heat map of spring morel sightings around a trail, with saved find pins" loading="lazy"></button>
+      <div class="body">
         <h4>Forager's Almanac</h4>
         <div class="tags"><span class="tag">Android &amp; iOS</span><span class="tag">React Native / Expo</span><span class="tag">TypeScript</span></div>
         <p>A map app for saving foraging spots (mushrooms, berries, greens) so you can find them again next season. It has topographic, satellite and street maps, GPS pins, filters by type, and works offline in the woods.</p>
         <div class="qa"><b>QA angle:</b> it's designed for no signal. GPS, pins and previously viewed map areas all work offline, and importing a shared file of spots never creates duplicates.</div>
-      </article>
-      <article class="card">
+      </div>
+    </article>
+    <article class="android-feature wide" id="security-app">
+      <div class="body">
         <h4>Security</h4>
         <div class="tags"><span class="tag">Android</span><span class="tag">Kotlin</span><span class="tag">Jetpack Compose</span><span class="tag">WebSockets</span></div>
         <p>My own replacement for the eufy security camera app, built so I can check my cameras quickly without the official app's ads and survey pop-ups.</p>
@@ -231,8 +319,9 @@
           <li>Pulls recordings from the HomeBase, records and timestamps clips, and tracks camera battery levels</li>
         </ul>
         <div class="qa"><b>QA angle:</b> a security app that silently stops alerting is worse than none, so the alert service restarts itself after a reboot or an app update.</div>
-      </article>
-    </div>
+        <!--SECURITY-SHOTS-->
+      </div>
+    </article>
     </div>
   </div>
 </section>
@@ -370,5 +459,52 @@
   </div>
 </footer>
 
+<dialog class="lightbox" id="lightbox" aria-label="Screenshot viewer">
+  <button type="button" class="lb-close" aria-label="Close">&times;</button>
+  <img alt="">
+  <div class="lb-bar">
+    <button type="button" class="lb-prev" aria-label="Previous screenshot">&lsaquo;</button>
+    <div class="lb-cap"></div>
+    <button type="button" class="lb-next" aria-label="Next screenshot">&rsaquo;</button>
+  </div>
+</dialog>
+<script>
+(() => {
+  const lb = document.getElementById('lightbox');
+  if (!lb || !lb.showModal) return;
+  const img = lb.querySelector('img'), cap = lb.querySelector('.lb-cap');
+  let set = [], idx = 0;
+  const show = () => { const it = set[idx]; img.src = it.src; img.alt = it.alt; cap.textContent = it.alt;
+    const many = set.length > 1; lb.querySelector('.lb-prev').hidden = !many; lb.querySelector('.lb-next').hidden = !many; };
+  const itemsOf = (el) => {
+    const group = el.closest('[data-gallery]');
+    const nodes = group ? group.querySelectorAll('[data-src]') : [el];
+    return [...nodes].filter(n => n.offsetParent !== null || n === el).map(n => ({ src: n.dataset.src, alt: n.dataset.alt, el: n }));
+  };
+  const open = (el) => { set = itemsOf(el); idx = Math.max(0, set.findIndex(x => x.el === el)); show(); lb.showModal(); };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-src]');
+    if (b) { open(b); return; }
+    const shot = e.target.closest('img.shot');
+    if (shot) {
+      const g = shot.dataset.gallery && document.querySelector('.thumbs[data-gallery="' + shot.dataset.gallery + '"] [data-src]');
+      if (g) open(g); else { set = [{ src: shot.src, alt: shot.alt, el: shot }]; idx = 0; show(); lb.showModal(); }
+    }
+  });
+  const step = (d) => { idx = (idx + d + set.length) % set.length; show(); };
+  lb.querySelector('.lb-prev').onclick = () => step(-1);
+  lb.querySelector('.lb-next').onclick = () => step(1);
+  lb.querySelector('.lb-close').onclick = () => lb.close();
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  document.addEventListener('keydown', (e) => { if (!lb.open) return;
+    if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+  document.querySelectorAll('.theme-toggle').forEach(t => t.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-theme]'); if (!b) return;
+    t.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const scope = t.parentElement;
+    scope.querySelectorAll('.phone-row').forEach(r => r.hidden = r.dataset.theme !== b.dataset.theme);
+  }));
+})();
+</script>
 </body>
 </html>
