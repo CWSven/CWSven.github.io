@@ -61,6 +61,9 @@
   .how .steps li::before { content: counter(step); display: block; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
   .how .steps b { color: var(--text); }
   .how p { margin: 0; color: var(--body); }
+  .how .how-lead { margin: 0 0 16px; color: var(--text); font-size: 17px; }
+  .how-stats { display: flex; flex-wrap: wrap; gap: 32px; margin: 4px 0 16px; color: var(--muted); font-size: 14px; }
+  .how-stats b { display: block; color: var(--text); font-size: 26px; font-variant-numeric: tabular-nums; }
   .featured { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; background: var(--panel);
     border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
   .featured video { width: 100%; border-radius: 10px; background: var(--media-bg); display: block; }
@@ -201,12 +204,18 @@
 
     <div class="how">
       <h3>How I work with AI</h3>
+      <p class="how-lead">I don’t ask for an app and take whatever comes back. Every app here went through many rounds of build, test and fix.</p>
       <ol class="steps">
         <li><b>I set the goal.</b> What the app should do, and the edge cases that matter.</li>
         <li><b>AI writes the code.</b> Each change comes back as a working build.</li>
-        <li><b>I test every build.</b> On real devices, the way I’d test a release, and report the bugs and changes for the next round.</li>
+        <li><b>I test every build.</b> On real devices, the way I’d test a release, and send back the bugs and changes. Then we go again.</li>
       </ol>
-      <p>Rounds often take minutes, not sprints. In my experience, this loop has delivered tested software faster than any development cycle I’ve worked in, and my QA background is what keeps the quality up at that speed.</p>
+      <div class="how-stats">
+        <div><b>37</b>commits in 4 days on Letter Validator</div>
+        <div><b>13</b>commits in 5 days on Forager’s Almanac</div>
+        <div><b>4</b>store releases in 10 days of AI Media Detector</div>
+      </div>
+      <p>In my experience, this loop has delivered tested software faster than any development cycle I’ve worked in.</p>
     </div>
 
     <div class="platform windows">
