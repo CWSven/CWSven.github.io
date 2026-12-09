@@ -366,6 +366,7 @@
           <li>Alerts for people, pets and doorbell presses</li>
         </ul>
         <div class="qa"><b>Reliability:</b> the alert service restarts after a reboot or app update.</div>
+        <div class="qa" style="margin-top:12px"><b>Challenge solved:</b> playing the clips stored on the camera hub, which the open-source library didn’t support for this model. After several approaches, a fresh look at Eufy’s newer web-portal code revealed two requests: one lists past events, the other streams a stored clip as raw H.265 video and AAC audio. The app remuxes that stream into a standard MP4 on the phone, so recordings play at full resolution with sound, from the first second of the event, without waking the camera. The first run imported 940 past events.</div>
         <!--SECURITY-SHOTS-->
         <div class="sec-shots">
         <div class="theme-toggle" role="group" aria-label="App theme">
