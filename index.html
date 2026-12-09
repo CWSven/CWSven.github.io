@@ -127,7 +127,7 @@
 
   dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; max-height: 94dvh; overflow: hidden; color: var(--text); }
   dialog.lightbox::backdrop { background: var(--backdrop); }
-  dialog.lightbox img, dialog.lightbox video { max-width: 96vw; max-height: calc(94vh - 88px); max-height: calc(94dvh - 88px); display: block; margin: 0 auto; border-radius: 10px; }
+  dialog.lightbox img, dialog.lightbox video { max-width: calc(100vw - 136px); max-height: calc(94vh - 88px); max-height: calc(94dvh - 88px); display: block; margin: 0 auto; border-radius: 10px; }
   dialog.lightbox .lb-bar { display: flex; align-items: center; gap: 12px; justify-content: center; margin-top: 8px; }
   dialog.lightbox .lb-cap { font-size: 14px; color: var(--body); max-width: 70ch; text-align: center;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -136,10 +136,15 @@
   dialog.lightbox .lb-close { position: fixed; top: 16px; right: 16px; }
   dialog.lightbox [hidden] { display: none !important; }
   dialog.lightbox .lb-stage { position: relative; width: fit-content; margin: 0 auto; }
-  dialog.lightbox .lb-prev, dialog.lightbox .lb-next { position: absolute; top: calc(50% - 26px); width: 52px; height: 52px; font-size: 30px; line-height: 1;
+  dialog.lightbox .lb-prev, dialog.lightbox .lb-next { position: fixed; top: calc(50% - 22px); width: 44px; height: 44px; font-size: 26px; line-height: 1;
     background: var(--lb-arrow); border-color: var(--line); box-shadow: 0 2px 10px var(--lb-arrow-shadow); z-index: 2; }
-  dialog.lightbox .lb-prev { left: 12px; }
-  dialog.lightbox .lb-next { right: 12px; }
+  dialog.lightbox .lb-prev { left: 16px; }
+  dialog.lightbox .lb-next { right: 16px; }
+  @media (max-width: 640px) {
+    dialog.lightbox img, dialog.lightbox video { max-width: 96vw; }
+    dialog.lightbox .lb-prev, dialog.lightbox .lb-next { width: 34px; height: 34px; font-size: 20px; opacity: .8; }
+    dialog.lightbox .lb-prev { left: 4px; } dialog.lightbox .lb-next { right: 4px; }
+  }
   dialog.lightbox .lb-prev:hover, dialog.lightbox .lb-next:hover { background: var(--panel); }
   dialog.lightbox .lb-count { font-size: 13px; color: var(--muted); flex: 0 0 auto; }
 
