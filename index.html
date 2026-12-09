@@ -75,6 +75,8 @@
   .card h4, .featured h4 { font-size: 20px; margin: 0 0 8px; }
   .card p, .featured p { margin: 0 0 12px; color: var(--body); }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+  a.tag-link { color: var(--accent); text-decoration: none; border-color: currentColor; }
+  a.tag-link:hover { text-decoration: underline; }
   .tag { font-size: 12px; padding: 4px 8px; border-radius: 99px; background: var(--panel-2);
     color: var(--muted); border: 1px solid var(--line); }
   .qa { margin-top: auto; padding: 12px 16px; background: var(--qa-bg);
@@ -93,7 +95,7 @@
   .card .thumbs { margin: -4px 0 16px; }
   .card .thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .thumbs-label { font-size: 12px; color: var(--muted); margin: 16px 0 0; }
-  img.shot, .featured img.hero-shot { cursor: zoom-in; }
+  img.shot, video.shot[data-gallery], .featured img.hero-shot { cursor: zoom-in; }
   .featured .media { min-width: 0; }
   .featured video { aspect-ratio: 16 / 9; object-fit: cover; }
   .live-link { font-size: 13px; margin-top: 8px; display: inline-block; }
@@ -125,7 +127,7 @@
 
   dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; color: var(--text); }
   dialog.lightbox::backdrop { background: var(--backdrop); }
-  dialog.lightbox img { max-width: 96vw; max-height: 84vh; display: block; margin: 0 auto; border-radius: 10px; }
+  dialog.lightbox img, dialog.lightbox video { max-width: 96vw; max-height: 84vh; display: block; margin: 0 auto; border-radius: 10px; }
   dialog.lightbox .lb-bar { display: flex; align-items: center; gap: 12px; justify-content: center; margin-top: 8px; }
   dialog.lightbox .lb-cap { font-size: 14px; color: var(--body); max-width: 70ch; text-align: center; }
   dialog.lightbox button { background: var(--panel); color: var(--text); border: 1px solid var(--line);
@@ -298,12 +300,13 @@
     <h3 class="group">Browser extensions <span class="count">3 extensions</span></h3>
     <div class="grid">
       <article class="card">
-        <video class="shot" autoplay muted loop playsinline preload="metadata" poster="media/ai-media-detector-night-drive-poster.jpg" aria-label="AI Media Detector on a social feed full of AI images: flagged posts are outlined, the AI Scan window opens, and switching Night Drive to Manual makes the window's sections shatter. The car then runs over AI finds on the road and fires rockets at the ones in the sky.">
+        <video class="shot" data-gallery="amd" autoplay muted loop playsinline preload="metadata" poster="media/ai-media-detector-night-drive-poster.jpg" aria-label="AI Media Detector on a social feed full of AI images: flagged posts are outlined, the AI Scan window opens, and switching Night Drive to Manual makes the window's sections shatter. The car then runs over AI finds on the road and fires rockets at the ones in the sky.">
           <source src="media/ai-media-detector-night-drive.mp4" type="video/mp4">
         </video>
         <h4>AI Media Detector</h4>
-        <div class="tags"><span class="tag">Chrome Web Store</span><span class="tag">JavaScript</span><span class="tag">C2PA / IPTC metadata</span></div>
+        <div class="tags"><a class="tag tag-link" href="https://chromewebstore.google.com/detail/ai-media-detector/kklgbpfnfclabplojbefnpefolghefcc">Chrome Web Store</a><span class="tag">JavaScript</span><span class="tag">C2PA / IPTC metadata</span></div>
         <div class="thumbs" data-gallery="amd">
+          <button type="button" data-src="media/ai-media-detector-night-drive.mp4" data-video data-alt="Night Drive demo: AI finds are flagged on a social feed, then the car runs over them on the road and fires rockets at the ones in the sky"><img src="media/ai-media-detector-night-drive-poster.jpg" alt="" loading="lazy"></button>
           <button type="button" data-src="media/ai-media-detector-feed.jpg" data-alt="A social feed with AI-generated photos outlined and labeled, next to the AI Scan panel listing each find and why it was flagged"><img src="media/ai-media-detector-feed.jpg" alt="" loading="lazy"></button>
           <button type="button" data-src="media/ai-media-detector-why.jpg" data-alt="Detection Summary card explaining that an image was flagged as AI generated because its metadata carries the industry-standard AI tag"><img src="media/ai-media-detector-why.jpg" alt="" loading="lazy"></button>
         </div>
@@ -516,6 +519,7 @@
 <dialog class="lightbox" id="lightbox" aria-label="Screenshot viewer">
   <button type="button" class="lb-close" aria-label="Close">&times;</button>
   <img alt="">
+  <video class="lb-video" controls muted loop playsinline hidden></video>
   <div class="lb-bar">
     <button type="button" class="lb-prev" aria-label="Previous screenshot">&lsaquo;</button>
     <div class="lb-cap"></div>
@@ -526,20 +530,22 @@
 (() => {
   const lb = document.getElementById('lightbox');
   if (!lb || !lb.showModal) return;
-  const img = lb.querySelector('img'), cap = lb.querySelector('.lb-cap');
+  const img = lb.querySelector('img'), vid = lb.querySelector('.lb-video'), cap = lb.querySelector('.lb-cap');
   let set = [], idx = 0;
-  const show = () => { const it = set[idx]; img.src = it.src; img.alt = it.alt; cap.textContent = it.alt;
+  const show = () => { const it = set[idx]; cap.textContent = it.alt;
+    if (it.video) { img.hidden = true; img.removeAttribute('src'); vid.hidden = false; vid.src = it.src; vid.setAttribute('aria-label', it.alt); vid.play().catch(() => {}); }
+    else { vid.pause(); vid.hidden = true; vid.removeAttribute('src'); img.hidden = false; img.src = it.src; img.alt = it.alt; }
     const many = set.length > 1; lb.querySelector('.lb-prev').hidden = !many; lb.querySelector('.lb-next').hidden = !many; };
   const itemsOf = (el) => {
     const group = el.closest('[data-gallery]');
     const nodes = group ? group.querySelectorAll('[data-src]') : [el];
-    return [...nodes].filter(n => n.offsetParent !== null || n === el).map(n => ({ src: n.dataset.src, alt: n.dataset.alt, el: n }));
+    return [...nodes].filter(n => n.offsetParent !== null || n === el).map(n => ({ src: n.dataset.src, alt: n.dataset.alt, video: 'video' in n.dataset, el: n }));
   };
   const open = (el) => { set = itemsOf(el); idx = Math.max(0, set.findIndex(x => x.el === el)); show(); lb.showModal(); };
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-src]');
     if (b) { open(b); return; }
-    const shot = e.target.closest('img.shot');
+    const shot = e.target.closest('img.shot, video.shot[data-gallery]');
     if (shot) {
       const g = shot.dataset.gallery && document.querySelector('.thumbs[data-gallery="' + shot.dataset.gallery + '"] [data-src]');
       if (g) open(g); else { set = [{ src: shot.src, alt: shot.alt, el: shot }]; idx = 0; show(); lb.showModal(); }
@@ -549,6 +555,7 @@
   lb.querySelector('.lb-prev').onclick = () => step(-1);
   lb.querySelector('.lb-next').onclick = () => step(1);
   lb.querySelector('.lb-close').onclick = () => lb.close();
+  lb.addEventListener('close', () => vid.pause());
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   document.addEventListener('keydown', (e) => { if (!lb.open) return;
     if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
