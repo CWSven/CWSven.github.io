@@ -1,0 +1,21 @@
+AI Media Detector screenshots (ai-media-detector-feed.jpg, ai-media-detector-why.jpg)
+
+The social network "Fernway", its posts, user names and avatars are made up for this demo.
+The screenshots show the real extension code (content.js, detector.js) running on that page.
+Photos shown, all from Wikimedia Commons:
+
+Real photos
+- "Mountains by the lake (Unsplash).jpg" by Georgia Dixon, CC0
+  https://commons.wikimedia.org/wiki/File:Mountains_by_the_lake_(Unsplash).jpg
+
+AI-generated images
+- "Illuminated Valley in the Afternoon (Imagen 4.0).webp" by VulcanSphere (made with Google Imagen 4.0), public domain
+  https://commons.wikimedia.org/wiki/File:Illuminated_Valley_in_the_Afternoon_(Imagen_4.0).webp
+- "Generative AI can be used to create realistic images of food dishes.jpg" by Dennis Sylvester Hurd, CC0
+  https://commons.wikimedia.org/wiki/File:Generative_AI_can_be_used_to_create_realistic_images_of_food_dishes.jpg
+- "Solarpunk, a positive possible near-future.jpg" by Prototyperspective, CC0
+  https://commons.wikimedia.org/wiki/File:Solarpunk,_a_positive_possible_near-future.jpg
+
+Commons serves resized copies without their original metadata, so the IPTC "trainedAlgorithmicMedia"
+tag the extension reads was added back to the two AI images flagged "AI Generated" (both are genuinely
+AI-generated). The solarpunk image is flagged "Likely AI" from its alt text.
