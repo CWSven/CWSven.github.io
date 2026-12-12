@@ -1,0 +1,47 @@
+Forager's Almanac demo video (foragers-almanac-demo.mp4)
+
+Everything third-party in this video is CC0 1.0 (public domain dedication), so no attribution is
+required. The creators are credited here anyway, with thanks.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Music
+- "Apple Cider" by Zane Little Music, CC0 - https://opengameart.org/content/apple-cider
+
+Sound effects (Freesound, CC0)
+- Autumn woods ambience by NickTayloe - https://freesound.org/people/NickTayloe/sounds/830253/
+- Autumn wind by straget - https://freesound.org/people/straget/sounds/403764/
+- Brook by straget - https://freesound.org/people/straget/sounds/415053/
+- Owl hoot by Breviceps - https://freesound.org/people/Breviceps/sounds/465697/
+- Tawny owl by Elanor1995 - https://freesound.org/people/Elanor1995/sounds/688869/
+- Squirrel chatter by philberts - https://freesound.org/people/philberts/sounds/111393/
+- Footsteps in leaves by Magdaadga - https://freesound.org/people/Magdaadga/sounds/420390/
+- Satchel rustle by VaderNinja - https://freesound.org/people/VaderNinja/sounds/574457/
+- Leather bag by Ko0kix - https://freesound.org/people/Ko0kix/sounds/429695/
+- Phone pickup by khenshom - https://freesound.org/people/khenshom/sounds/687140/
+- Soft UI tap by Jummit - https://freesound.org/people/Jummit/sounds/528561/
+- UI confirm tap by TommasoMotteran - https://freesound.org/people/TommasoMotteran/sounds/851556/
+- Book pages by exterminat - https://freesound.org/people/exterminat/sounds/164806/
+- Book open by envirOmaniac2 - https://freesound.org/people/envirOmaniac2/sounds/393844/
+- Paper tear by aldenroth2 - https://freesound.org/people/aldenroth2/sounds/272028/
+- Pin pop by Breviceps - https://freesound.org/people/Breviceps/sounds/447910/
+- Whoosh by xkeril - https://freesound.org/people/xkeril/sounds/701104/
+- Spring birdsong by BurghRecords - https://freesound.org/people/BurghRecords/sounds/463903/
+- Cat trill by jsbarrett - https://freesound.org/people/jsbarrett/sounds/200336/
+- Kitten mew by lolamadeus - https://freesound.org/people/lolamadeus/sounds/196251/
+- Cat meow by skymary - https://freesound.org/people/skymary/sounds/412017/
+- Cat chirp and purr by dreamstobecome - https://freesound.org/people/dreamstobecome/sounds/535318/
+The camera shutter and the purrs were synthesized for this video.
+
+3D assets (Poly Haven, CC0)
+- autumn_forest_01 HDRI by Andreas Mischok - https://polyhaven.com/a/autumn_forest_01
+- forest_leaves_02, bark_brown_02, moss_01, tree_stump_01, tree_stump_02 by Rob Tuytel
+- fern_02, nettle_plant by Rob Tuytel and Rico Cilliers
+- rock_moss_set_01, rock_moss_set_02 by Kless Gyzen
+- dead_tree_trunk_02, root_cluster_01 by Jenelle van Heerden and Rico Cilliers
+- shrub_02, shrub_04, dry_branches_medium_01, grass_medium_02 by Rico Cilliers
+- bark_debris_01 by Greg Zaal and Jenelle van Heerden
+Each is at https://polyhaven.com/a/<name>.
+
+Made for this video
+The cats, all the wildlife, the mushrooms, the oak and the phone were modelled by script in Blender.
+The app screens are from the Forager's Almanac app.
