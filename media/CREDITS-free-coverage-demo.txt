@@ -1,0 +1,38 @@
+Free Coverage demo video (free-coverage-demo.mp4)
+
+Everything third-party in this video is public domain, CC0 1.0 or under an open licence noted below,
+so no attribution is required for the CC0 items. The creators are credited here anyway, with thanks.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Music
+- "Jingle Bells" by James Lord Pierpont (1857, public domain), our own arrangement, played with the
+  MuseScore_General soundfont v0.2 (MIT licence) through FluidSynth 2.6.3 (LGPL-2.1, used as a tool).
+  https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/
+  Soundfont notice: FluidR3 (original version) by Frank Wen Copyright (c) 2000-02; Mono conversion (FluidR3Mono)
+  by Michael Cowgill Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins
+  Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer Copyright (c) 2002; Drumline Cymbals
+  provided by Michael Schorsch Copyright (c) 2016. Shared under the MIT license.
+
+Sound effects (OpenGameArt.org, CC0)
+- Door open and close, drawer, lid creak, clicks, page turn, glass clang, floor creaks:
+  "Various Sound Effects" by laleksic - https://opengameart.org/content/various-sound-effects
+- Shop bell, cafe dishes and glasses, paper rustles, knocks, bag landing, lid click, plop, paw pats:
+  "100 CC0 SFX" by rubberduck - https://opengameart.org/content/100-cc0-sfx
+- Pippi's meows: "Cat Purr & Meow" by Kerzoven - https://opengameart.org/content/cat-purr-meow
+- Little chirps: "Kitten Mew" by AntumDeluge - https://opengameart.org/content/kitten-mew
+- Backpack zip: "Zipper" by AntumDeluge - https://opengameart.org/content/zipper
+- Swings and the gift toss: "Swishes Sound Pack" by artisticdude - https://opengameart.org/content/swishes-sound-pack
+- Snowy wind: "wind whoosh loop" by SketchMan3 - https://opengameart.org/content/wind-whoosh-loop
+Synthesized for this video: the cafe murmur, magic chimes, sleigh-bell shimmer, gift whoosh, paywall thud,
+the purr, the espresso steam, and the room reverb.
+
+3D and images
+- No downloaded 3D models, textures or HDRIs. The cafe, the characters and every prop were built in Blender
+  by script for this video.
+- The pictures on the cafe wall are stills from our own Forager's Almanac demo film, and Mother Elf'er is from
+  our own game "Mother Elf'er Saves Christmas".
+- Fonts on the laptop screens: Playfair Display, Source Serif 4 and Source Sans 3 (SIL Open Font License 1.1).
+
+Names
+The Alder Bend Courier, Alder Bend Public Radio, the Alder Bend Animal Shelter, the town and everyone named in
+the video are made up for this demo.
