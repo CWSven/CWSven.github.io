@@ -122,6 +122,9 @@
   .android-feature .demo { grid-column: 1 / -1; margin: 0; min-width: 0; }
   .android-feature .demo video { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: var(--media-bg); display: block; }
   .android-feature .demo figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .card .demo { margin: 4px 0 0; min-width: 0; }
+  .card .demo video { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: var(--media-bg); display: block; }
+  .card .demo figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
   .theme-toggle { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 99px;
     background: var(--panel-2); margin: 0 0 12px; }
   .theme-toggle button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
@@ -367,6 +370,13 @@
         </div>
         <p>Hit a paywall? Free Coverage finds the same story from publishers you can read for free.</p>
         <div class="qa"><b>Privacy:</b> only the headline is ever sent anywhere.</div>
+        <figure class="demo">
+          <video controls preload="none" playsinline poster="media/free-coverage-demo-poster.jpg" aria-label="Free Coverage demo: Pippi the cat hits a paywall at a snowy Christmas cafe, Santa tosses a gift into her laptop, and it unwraps into the Free Coverage button, which opens a free copy of the story">
+            <source src="media/free-coverage-demo.mp4" type="video/mp4">
+            Your browser can’t play this video. <a href="media/free-coverage-demo.mp4">Download it</a>.
+          </video>
+          <figcaption>A 29-second animated holiday demo, made in Blender. The music is our own arrangement of a public-domain carol, and the sounds are CC0 (<a href="media/CREDITS-free-coverage-demo.txt">credits</a>).</figcaption>
+        </figure>
       </article>
     </div>
 
