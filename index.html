@@ -123,6 +123,9 @@
   .android-feature .demo video { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: var(--media-bg); display: block; }
   .android-feature .demo figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
   .card .demo { margin: 4px 0 0; min-width: 0; }
+  video.shot.wide { aspect-ratio: 16 / 9; object-position: center; background: var(--media-bg); display: block; }
+  .demo-note { font-size: 13px; color: var(--muted); margin: -4px 0 16px; }
+  .android-feature .body .demo { margin-top: 16px; }
   .card .demo video { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: var(--media-bg); display: block; }
   .card .demo figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
   .theme-toggle { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 99px;
@@ -206,7 +209,7 @@
 <header class="hero" id="top">
   <div class="wrap">
     <h1>Building quality into every release.</h1>
-    <p class="lead">I’m a QA lead with 10+ years testing web, iOS, Android and desktop software. I’ve built automation frameworks from the ground up in Cypress, Selenium, Appium and WebdriverIO, and I can pick up whatever framework your team uses. Now I also build practical and fun apps with AI coding tools, and test them like anything I ship.</p>
+    <p class="lead">QA lead with 10+ years testing web, iOS, Android and desktop software. I’ve built automation frameworks from the ground up in Cypress, Selenium, Appium and WebdriverIO, and can pick up whatever framework your team uses. These days I also build practical and fun apps with AI coding tools, tested like anything that ships.</p>
     <div class="btns">
       <a class="btn primary" href="#projects">See my projects</a>
       <a class="btn" href="#contact">Get in touch</a>
@@ -222,27 +225,27 @@
 <section id="projects">
   <div class="wrap">
     <h2>Projects</h2>
-    <p class="sub">Personal projects I built with AI coding tools.</p>
+    <p class="sub">Personal projects, built with AI coding tools.</p>
 
     <div class="how">
-      <h3>How I work with AI</h3>
+      <h3>Working with AI</h3>
       <p class="how-lead">Every app here took many rounds of build, test and fix.</p>
       <ol class="steps">
-        <li><b>I set the goal.</b> What the app should do, and the edge cases that matter.</li>
+        <li><b>Set the goal.</b> What the app should do, and the edge cases that matter.</li>
         <li><b>AI writes the code.</b> Each change comes back as a working build.</li>
-        <li><b>I test every build.</b> On real devices, then send back bugs and changes. Then we go again.</li>
+        <li><b>Test every build.</b> On real devices, with bugs and changes sent back. Then we go again.</li>
       </ol>
       <div class="how-stats">
         <div><b>37</b>commits in 4 days on Letter Validator</div>
         <div><b>13</b>commits in 5 days on Forager’s Almanac</div>
         <div><b>4</b>store releases in 10 days of AI Media Detector</div>
       </div>
-      <p>In my experience, this loop has delivered tested software faster than any development cycle I’ve worked in.</p>
+      <p>This loop has delivered tested software faster than any development cycle I’ve worked in.</p>
     </div>
 
     <div class="how">
       <h3>Behind the videos</h3>
-      <p class="how-lead">I’m also exploring video. I directed the videos here: I wrote each brief, set the look and reviewed every cut.</p>
+      <p class="how-lead">Video is a newer interest. For each one here, I wrote the brief, set the look and reviewed every cut.</p>
       <ol class="steps">
         <li><b>Script and storyboard.</b> Scenes planned shot by shot.</li>
         <li><b>Scenes drawn in code.</b> With made-up data, so nothing private appears.</li>
@@ -273,7 +276,7 @@
       <div>
         <h4>Letter Validator</h4>
         <div class="tags"><span class="tag">Windows</span><span class="tag">PowerShell</span><span class="tag">JavaScript</span><span class="tag">PDF / Word parsing</span></div>
-        <p>Checks produced letters (usually PDFs) against their templates, including required inserts, images and 14 languages. I used it to find issues with letters generated in a test environment.</p>
+        <p>Checks produced letters (usually PDFs) against their templates, including required inserts, images and 14 languages. Used to find issues with letters generated in a test environment.</p>
         <ul class="points">
           <li>Side-by-side comparison with a score for each part</li>
           <li>Scanned pages compared as images, differences boxed</li>
@@ -361,7 +364,10 @@
         <div class="links"><a href="https://github.com/CWSven/scam-spotter-prices">Price list repo</a></div>
       </article>
       <article class="card">
-        <img class="shot" src="media/free-coverage-news-site.jpg" data-gallery="fc" alt="The Free Coverage browser extension on a made-up local news site, The Halverton Herald: while a sign-up box blocks the article, the extension’s panel lists six free articles about the same story from other sources" loading="lazy">
+        <video class="shot wide" controls preload="none" playsinline poster="media/free-coverage-demo-poster.jpg" aria-label="Free Coverage demo: Pippi the cat hits a paywall at a snowy Christmas cafe, Santa tosses a gift into her laptop, and it unwraps into the Free Coverage button, which opens a free copy of the story">
+          <source src="media/free-coverage-demo.mp4" type="video/mp4">
+          Your browser can’t play this video. <a href="media/free-coverage-demo.mp4">Download it</a>.
+        </video>
         <h4>Free Coverage</h4>
         <div class="tags"><span class="tag">Browser extension</span><span class="tag">JavaScript</span></div>
         <div class="thumbs" data-gallery="fc">
@@ -369,14 +375,8 @@
           <button type="button" data-src="media/free-coverage-marquee.jpg" data-alt="Free Coverage: hit a paywall, and one click finds the same story from free news sources"><img src="media/free-coverage-marquee.jpg" alt="" loading="lazy"></button>
         </div>
         <p>Hit a paywall? Free Coverage finds the same story from publishers you can read for free.</p>
+        <p class="demo-note">A 29-second animated holiday demo, made in Blender. The music is our own arrangement of a public-domain carol, and the sounds are CC0 (<a href="media/CREDITS-free-coverage-demo.txt">credits</a>).</p>
         <div class="qa"><b>Privacy:</b> only the headline is ever sent anywhere.</div>
-        <figure class="demo">
-          <video controls preload="none" playsinline poster="media/free-coverage-demo-poster.jpg" aria-label="Free Coverage demo: Pippi the cat hits a paywall at a snowy Christmas cafe, Santa tosses a gift into her laptop, and it unwraps into the Free Coverage button, which opens a free copy of the story">
-            <source src="media/free-coverage-demo.mp4" type="video/mp4">
-            Your browser can’t play this video. <a href="media/free-coverage-demo.mp4">Download it</a>.
-          </video>
-          <figcaption>A 29-second animated holiday demo, made in Blender. The music is our own arrangement of a public-domain carol, and the sounds are CC0 (<a href="media/CREDITS-free-coverage-demo.txt">credits</a>).</figcaption>
-        </figure>
       </article>
     </div>
 
@@ -396,14 +396,14 @@
           <li>A sightings map shows where others have found each species and in which season, so you can plan where to hunt for what</li>
         </ul>
         <div class="qa"><b>Testing:</b> checked offline, since it’s used where there’s no signal.</div>
+        <figure class="demo">
+          <video controls preload="none" playsinline poster="media/foragers-almanac-demo-poster.jpg" aria-label="Forager’s Almanac demo: three cats explore an autumn forest, find mushrooms and wildlife, and use the app to pin finds with photos, check the field guide and see where others found each species">
+            <source src="media/foragers-almanac-demo.mp4" type="video/mp4">
+            Your browser can’t play this video. <a href="media/foragers-almanac-demo.mp4">Download it</a>.
+          </video>
+          <figcaption>A 2-minute animated demo, made in Blender: three cats use the app on a walk through an autumn forest. All music, sounds and 3D assets are CC0 (<a href="media/CREDITS-foragers-almanac-demo.txt">credits</a>).</figcaption>
+        </figure>
       </div>
-      <figure class="demo">
-        <video controls preload="none" playsinline poster="media/foragers-almanac-demo-poster.jpg" aria-label="Forager’s Almanac demo: three cats explore an autumn forest, find mushrooms and wildlife, and use the app to pin finds with photos, check the field guide and see where others found each species">
-          <source src="media/foragers-almanac-demo.mp4" type="video/mp4">
-          Your browser can’t play this video. <a href="media/foragers-almanac-demo.mp4">Download it</a>.
-        </video>
-        <figcaption>A 2-minute animated demo, made in Blender: three cats use the app on a walk through an autumn forest. All music, sounds and 3D assets are CC0 (<a href="media/CREDITS-foragers-almanac-demo.txt">credits</a>).</figcaption>
-      </figure>
     </article>
     <article class="android-feature wide" id="security-app">
       <div class="body">
