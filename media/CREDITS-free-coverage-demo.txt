@@ -1,6 +1,9 @@
-Free Coverage demo video (free-coverage-demo.mp4)
+Free Coverage demo videos
+- First version: free-coverage-demo.mp4 (the cafe)
+- New version: free-coverage-demo-wool.mp4 (the log cabin)
+The credits below cover both videos.
 
-Everything third-party in this video is public domain, CC0 1.0 or under an open licence noted below,
+Everything third-party in these videos is public domain, CC0 1.0 or under an open licence noted below,
 so no attribution is required for the CC0 items. The creators are credited here anyway, with thanks.
 https://creativecommons.org/publicdomain/zero/1.0/
 
@@ -24,11 +27,11 @@ Sound effects (OpenGameArt.org, CC0)
 - Swings and the gift toss: "Swishes Sound Pack" by artisticdude - https://opengameart.org/content/swishes-sound-pack
 - Snowy wind: "wind whoosh loop" by SketchMan3 - https://opengameart.org/content/wind-whoosh-loop
 Synthesized for this video: the cafe murmur, magic chimes, sleigh-bell shimmer, gift whoosh, paywall thud,
-the purr, the espresso steam, and the room reverb.
+the purr, the espresso steam, the room reverb, and the fire crackle in the new version.
 
 3D and images
-- No downloaded 3D models, textures or HDRIs. The cafe, the characters and every prop were built in Blender
-  by script for this video.
+- No downloaded 3D models, textures or HDRIs. The cafe, the cabin, the characters and every prop were built
+  in Blender by script for these videos.
 - The pictures on the cafe wall are stills from our own Forager's Almanac demo film, and Mother Elf'er is from
   our own game "Mother Elf'er Saves Christmas".
 - Fonts on the laptop screens: Playfair Display, Source Serif 4 and Source Sans 3 (SIL Open Font License 1.1).
