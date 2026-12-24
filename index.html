@@ -87,9 +87,11 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 20px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 24px; display: flex; flex-direction: column; color: var(--text); }
-  .shot { width: calc(100% + 48px); margin: -24px -24px 16px; border-radius: var(--radius) var(--radius) 0 0;
-    aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--line); }
+  .shot { width: calc(100% + 48px); margin: 0 -24px 16px;
+    aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-block: 1px solid var(--line); }
   .card h4, .featured h4 { font-size: 20px; margin: 0 0 8px; }
+  .platform .card > h4 { margin-bottom: 16px; }
+  .featured > h4 { grid-column: 1 / -1; margin-bottom: -12px; }
   .card p, .featured p { margin: 0 0 12px; color: var(--body); }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
   a.tag-link { color: var(--accent); text-decoration: none; border-color: currentColor; }
@@ -123,16 +125,18 @@
   .phone-row img { width: 100%; display: block; }
   .phone-row figure { margin: 0; flex: 0 0 auto; width: 152px; scroll-snap-align: start; }
   .phone-row figure button { width: 100%; }
+  .phone-row figure.wide { width: min(480px, 76vw); }
   .sec-shots { margin-top: 20px; }
   .phone-row[hidden] { display: none; }
   .phone-row figcaption, .phone-cap { font-size: 12px; color: var(--muted); text-align: center; padding: 8px 4px 2px; }
   .android-feature { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; background: var(--panel);
     border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
-  .android-feature + .android-feature { margin-top: 20px; }
+  .featured + .android-feature { margin-top: 20px; }
   .android-feature .phone { border-radius: 22px; overflow: hidden; border: 1px solid var(--line); cursor: zoom-in;
     padding: 0; background: var(--media-bg); align-self: start; }
   .android-feature .phone img { width: 100%; display: block; }
   .android-feature h4 { font-size: 20px; margin: 0 0 8px; }
+  .android-feature > h4 { grid-column: 1 / -1; margin-bottom: -8px; }
   .android-feature p { margin: 0 0 12px; color: var(--body); }
   .android-feature .body { display: flex; flex-direction: column; min-width: 0; }
   .android-feature.wide { grid-template-columns: minmax(0, 1fr); }
@@ -278,8 +282,9 @@
     </div>
 
     <div class="platform windows">
-    <h3 class="group">Windows apps <span class="count">2 apps</span></h3>
+    <h3 class="group">Windows apps <span class="count">1 app</span></h3>
     <div class="featured">
+      <h4>Letter Validator</h4>
       <div class="media">
       <video controls preload="none" poster="media/letter-validator-poster.jpg">
         <source src="media/letter-validator.mp4" type="video/mp4">
@@ -296,9 +301,8 @@
         </div>
       </div>
       <div>
-        <h4>Letter Validator</h4>
         <div class="tags"><span class="tag">Windows</span><span class="tag">PowerShell</span><span class="tag">JavaScript</span><span class="tag">PDF / Word parsing</span></div>
-        <p>Checks produced letters (usually PDFs) against their templates, including required inserts, images and 14 languages. Used to find issues with letters generated in a test environment.</p>
+        <p>Checks produced letters (usually PDFs) against their templates, including required inserts and images, and supports 14 languages. Used to find issues with letters generated in a test environment.</p>
         <ul class="points">
           <li>Side-by-side comparison with a score for each part</li>
           <li>Scanned pages compared as images, differences boxed</li>
@@ -306,7 +310,12 @@
         <div class="qa"><b>Testing:</b> a bench of sample letters with planted mistakes confirms each check works.</div>
       </div>
     </div>
-    <div class="featured" style="margin-top:20px">
+    </div>
+
+    <div class="platform cross">
+    <h3 class="group">Cross-platform apps <span class="count">2 apps</span></h3>
+    <div class="featured">
+      <h4>Hue Music Lights</h4>
       <div class="media">
       <video autoplay muted loop playsinline preload="metadata" poster="media/hue-model-home-poster.jpg" aria-label="Animated floor plan of a model home at night. Its smart lights change color in sync with 120 BPM music, cycling through Hue Music Lights patterns: House ripple, Radar, Room hop, Lighthouse, Pinwheel and Matrix rain.">
         <source src="media/hue-model-home.mp4" type="video/mp4">
@@ -330,32 +339,85 @@
         </div>
       </div>
       <div>
-        <h4>Hue Music Lights</h4>
-        <div class="tags"><span class="tag">Windows</span><span class="tag">Python</span><span class="tag">Hue API</span><span class="tag">Web UI</span></div>
+        <div class="tags"><span class="tag">Windows</span><span class="tag">macOS</span><span class="tag">Linux</span><span class="tag">Android remote</span><span class="tag">Python</span><span class="tag">Hue API</span><span class="tag">Web UI</span></div>
         <p>Syncs Philips Hue lights to music about 50 times a second, with matching visualizers on your monitors. Send a robot vacuum map from your phone, place each light on it, and patterns move room by room. The animation runs the app’s pattern math on a demo home.</p>
         <ul class="points">
+          <li>Runs on Windows, macOS and Linux, with an Android remote app</li>
           <li>81 patterns, 100 palettes, 45 visualizers, 12 skins</li>
         </ul>
         <div class="qa"><b>Testing:</b> a built-in beat generator gives repeatable input without live music.</div>
         <div class="qa" style="margin-top:12px"><b>Challenge solved:</b> a Hue bridge can music-sync only 10 lights at a time, too few for a whole house. The app drives four bridges as one show, for 40 beat lights, and a built-in Bridge check keeps them from interfering with each other.</div>
       </div>
     </div>
-
+    <article class="android-feature wide" id="security-app">
+      <div class="body">
+        <h4>Security</h4>
+        <div class="tags"><span class="tag">Windows</span><span class="tag">macOS</span><span class="tag">Linux</span><span class="tag">Android</span><span class="tag">Kotlin</span><span class="tag">Compose Multiplatform</span><span class="tag">WebSockets</span></div>
+        <p>A replacement for the eufy camera app, without its ads and pop-ups. The layout fits every camera and recent alerts on one screen.</p>
+        <ul class="points">
+          <li>One shared codebase for Windows, macOS, Linux and Android</li>
+          <li>Camera grid, live view with pan, tilt and zoom</li>
+          <li>Alerts for people, pets and doorbell presses</li>
+          <li>Roborock robot vacuum controls: clean the whole house or one room, pause, send it to the dock, or tap the floor map to send it to a spot</li>
+          <li>Intercom on Android: hold to talk, and your message plays on any Google or Nest speaker in the house</li>
+          <li>Alert notifications you can trim (seconds, “Started”, tap hint, words or emoji) so each fits on one line, with a live preview</li>
+        </ul>
+        <div class="qa"><b>Reliability:</b> on Android, the alert service restarts after a reboot or app update.</div>
+        <div class="qa" style="margin-top:12px"><b>Challenge solved:</b> playing clips stored on the camera hub, which the open-source library didn’t support for this model. After several approaches, Eufy’s newer web-portal code revealed a request that streams stored clips as raw H.265 video and AAC audio. The app remuxes it into an MP4 on the phone, with full resolution and sound, without waking the camera. The first run imported 940 past events.</div>
+        <!--SECURITY-SHOTS-->
+        <div class="sec-shots">
+        <div class="theme-toggle" role="group" aria-label="App theme">
+          <button type="button" data-theme="midnight" aria-pressed="true">Dark theme</button>
+          <button type="button" data-theme="daylight" aria-pressed="false">Light theme</button>
+        </div>
+        <div class="phone-row" data-gallery="sec-midnight" data-theme="midnight">
+          <figure><button type="button" data-src="media/security-roborock-midnight.jpg" data-alt="Security app in a dark theme: Roborock page showing the robot cleaning the sunroom, with vacuum and mop modes, clean, pause and dock buttons, room buttons, and a color-coded floor map with the robot, its path and speaker pins, using a made-up home"><img src="media/security-roborock-midnight.jpg" alt="Security app in a dark theme: Roborock page showing the robot cleaning the sunroom, with vacuum and mop modes, clean, pause and dock buttons, room buttons, and a color-coded floor map with the robot, its path and speaker pins, using a made-up home" loading="lazy"></button><figcaption>Roborock controls and map</figcaption></figure>
+          <figure class="wide"><button type="button" data-src="media/security-desktop-midnight.jpg" data-alt="Security desktop app in a dark theme: four camera tiles and a robot vacuum status line on the left, recent alerts with thumbnails on the right, using made-up demo cameras"><img src="media/security-desktop-midnight.jpg" alt="Security desktop app in a dark theme: four camera tiles and a robot vacuum status line on the left, recent alerts with thumbnails on the right, using made-up demo cameras" loading="lazy"></button><figcaption>Desktop app: cameras, robot status and alerts</figcaption></figure>
+          <figure><button type="button" data-src="media/security-home-midnight.jpg" data-alt="Security app in a dark theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras"><img src="media/security-home-midnight.jpg" alt="Security app in a dark theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras" loading="lazy"></button><figcaption>Home: camera grid and recent alerts</figcaption></figure>
+          <figure><button type="button" data-src="media/security-alert-player-midnight.jpg" data-alt="Security app in a dark theme: alert player showing a Front Door package delivery clip with a timestamp, zoom controls, a scrub bar, Switch to Live View, trim, and share or save options, using made-up demo cameras"><img src="media/security-alert-player-midnight.jpg" alt="Security app in a dark theme: alert player showing a Front Door package delivery clip with a timestamp, zoom controls, a scrub bar, Switch to Live View, trim, and share or save options, using made-up demo cameras" loading="lazy"></button><figcaption>Alert player</figcaption></figure>
+          <figure><button type="button" data-src="media/security-roborock-stats-midnight.jpg" data-alt="Security app in a dark theme: robot vacuum battery, progress of the current clean, lifetime totals, hours left on brushes, filter and sensors, and marked speakers, using made-up data"><img src="media/security-roborock-stats-midnight.jpg" alt="Security app in a dark theme: robot vacuum battery, progress of the current clean, lifetime totals, hours left on brushes, filter and sensors, and marked speakers, using made-up data" loading="lazy"></button><figcaption>Roborock battery and stats</figcaption></figure>
+          <figure><button type="button" data-src="media/security-menu-midnight.jpg" data-alt="Security app in a dark theme: side menu with the security mode switch (Home, Away, Disarmed), connection status, and links to Intercom, Battery history and Settings, using made-up demo cameras"><img src="media/security-menu-midnight.jpg" alt="Security app in a dark theme: side menu with the security mode switch (Home, Away, Disarmed), connection status, and links to Intercom, Battery history and Settings, using made-up demo cameras" loading="lazy"></button><figcaption>Side menu</figcaption></figure>
+          <figure><button type="button" data-src="media/security-alerts-midnight.jpg" data-alt="Security app in a dark theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras"><img src="media/security-alerts-midnight.jpg" alt="Security app in a dark theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras" loading="lazy"></button><figcaption>Alerts by day</figcaption></figure>
+          <figure><button type="button" data-src="media/security-filtered-midnight.jpg" data-alt="Security app in a dark theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras"><img src="media/security-filtered-midnight.jpg" alt="Security app in a dark theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras" loading="lazy"></button><figcaption>Filtered to one camera</figcaption></figure>
+          <figure><button type="button" data-src="media/security-battery-midnight.jpg" data-alt="Security app in a dark theme: battery history with a week-long battery chart for each camera and a daily table of lows, highs and charging, using made-up demo cameras"><img src="media/security-battery-midnight.jpg" alt="Security app in a dark theme: battery history with a week-long battery chart for each camera and a daily table of lows, highs and charging, using made-up demo cameras" loading="lazy"></button><figcaption>Battery history</figcaption></figure>
+          <figure><button type="button" data-src="media/security-settings-midnight.jpg" data-alt="Security app in a dark theme: settings sections for themes, colors, background, home screen, alert labels, video, history and connection, using made-up demo cameras"><img src="media/security-settings-midnight.jpg" alt="Security app in a dark theme: settings sections for themes, colors, background, home screen, alert labels, video, history and connection, using made-up demo cameras" loading="lazy"></button><figcaption>Settings</figcaption></figure>
+          <figure><button type="button" data-src="media/security-colors-midnight.jpg" data-alt="Security app in a dark theme: color settings: text color modes with a live preview, and colors for the camera controls and logo, using made-up demo cameras"><img src="media/security-colors-midnight.jpg" alt="Security app in a dark theme: color settings: text color modes with a live preview, and colors for the camera controls and logo, using made-up demo cameras" loading="lazy"></button><figcaption>Color settings</figcaption></figure>
+          <figure><button type="button" data-src="media/security-intercom-midnight.jpg" data-alt="Security app in a dark theme: Intercom screen listing Google speakers found on the home Wi-Fi, two of them ticked, above a large Hold to talk button, using made-up demo cameras"><img src="media/security-intercom-midnight.jpg" alt="Security app in a dark theme: Intercom screen listing Google speakers found on the home Wi-Fi, two of them ticked, above a large Hold to talk button, using made-up demo cameras" loading="lazy"></button><figcaption>Intercom</figcaption></figure>
+          <figure><button type="button" data-src="media/security-notifications-midnight.jpg" data-alt="Security app in a dark theme: Alert notification text settings: a preview of a one-line alert notification above switches for seconds, the word Started and the tap hint, using made-up demo cameras"><img src="media/security-notifications-midnight.jpg" alt="Security app in a dark theme: Alert notification text settings: a preview of a one-line alert notification above switches for seconds, the word Started and the tap hint, using made-up demo cameras" loading="lazy"></button><figcaption>Notification text</figcaption></figure>
+        </div>
+        <div class="phone-row" data-gallery="sec-daylight" data-theme="daylight" hidden>
+          <figure><button type="button" data-src="media/security-roborock-daylight.jpg" data-alt="Security app in a light theme: Roborock page showing the robot cleaning the sunroom, with vacuum and mop modes, clean, pause and dock buttons, room buttons, and a color-coded floor map with the robot, its path and speaker pins, using a made-up home"><img src="media/security-roborock-daylight.jpg" alt="Security app in a light theme: Roborock page showing the robot cleaning the sunroom, with vacuum and mop modes, clean, pause and dock buttons, room buttons, and a color-coded floor map with the robot, its path and speaker pins, using a made-up home" loading="lazy"></button><figcaption>Roborock controls and map</figcaption></figure>
+          <figure class="wide"><button type="button" data-src="media/security-desktop-daylight.jpg" data-alt="Security desktop app in a light theme: four camera tiles and a robot vacuum status line on the left, recent alerts with thumbnails on the right, using made-up demo cameras"><img src="media/security-desktop-daylight.jpg" alt="Security desktop app in a light theme: four camera tiles and a robot vacuum status line on the left, recent alerts with thumbnails on the right, using made-up demo cameras" loading="lazy"></button><figcaption>Desktop app: cameras, robot status and alerts</figcaption></figure>
+          <figure><button type="button" data-src="media/security-home-daylight.jpg" data-alt="Security app in a light theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras"><img src="media/security-home-daylight.jpg" alt="Security app in a light theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras" loading="lazy"></button><figcaption>Home: camera grid and recent alerts</figcaption></figure>
+          <figure><button type="button" data-src="media/security-alert-player-daylight.jpg" data-alt="Security app in a light theme: alert player showing a Front Door package delivery clip with a timestamp, zoom controls, a scrub bar, Switch to Live View, trim, and share or save options, using made-up demo cameras"><img src="media/security-alert-player-daylight.jpg" alt="Security app in a light theme: alert player showing a Front Door package delivery clip with a timestamp, zoom controls, a scrub bar, Switch to Live View, trim, and share or save options, using made-up demo cameras" loading="lazy"></button><figcaption>Alert player</figcaption></figure>
+          <figure><button type="button" data-src="media/security-roborock-stats-daylight.jpg" data-alt="Security app in a light theme: robot vacuum battery, progress of the current clean, lifetime totals, hours left on brushes, filter and sensors, and marked speakers, using made-up data"><img src="media/security-roborock-stats-daylight.jpg" alt="Security app in a light theme: robot vacuum battery, progress of the current clean, lifetime totals, hours left on brushes, filter and sensors, and marked speakers, using made-up data" loading="lazy"></button><figcaption>Roborock battery and stats</figcaption></figure>
+          <figure><button type="button" data-src="media/security-menu-daylight.jpg" data-alt="Security app in a light theme: side menu with the security mode switch (Home, Away, Disarmed), connection status, and links to Intercom, Battery history and Settings, using made-up demo cameras"><img src="media/security-menu-daylight.jpg" alt="Security app in a light theme: side menu with the security mode switch (Home, Away, Disarmed), connection status, and links to Intercom, Battery history and Settings, using made-up demo cameras" loading="lazy"></button><figcaption>Side menu</figcaption></figure>
+          <figure><button type="button" data-src="media/security-alerts-daylight.jpg" data-alt="Security app in a light theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras"><img src="media/security-alerts-daylight.jpg" alt="Security app in a light theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras" loading="lazy"></button><figcaption>Alerts by day</figcaption></figure>
+          <figure><button type="button" data-src="media/security-filtered-daylight.jpg" data-alt="Security app in a light theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras"><img src="media/security-filtered-daylight.jpg" alt="Security app in a light theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras" loading="lazy"></button><figcaption>Filtered to one camera</figcaption></figure>
+          <figure><button type="button" data-src="media/security-battery-daylight.jpg" data-alt="Security app in a light theme: battery history with a week-long battery chart for each camera and a daily table of lows, highs and charging, using made-up demo cameras"><img src="media/security-battery-daylight.jpg" alt="Security app in a light theme: battery history with a week-long battery chart for each camera and a daily table of lows, highs and charging, using made-up demo cameras" loading="lazy"></button><figcaption>Battery history</figcaption></figure>
+          <figure><button type="button" data-src="media/security-settings-daylight.jpg" data-alt="Security app in a light theme: settings sections for themes, colors, background, home screen, alert labels, video, history and connection, using made-up demo cameras"><img src="media/security-settings-daylight.jpg" alt="Security app in a light theme: settings sections for themes, colors, background, home screen, alert labels, video, history and connection, using made-up demo cameras" loading="lazy"></button><figcaption>Settings</figcaption></figure>
+          <figure><button type="button" data-src="media/security-colors-daylight.jpg" data-alt="Security app in a light theme: color settings: text color modes with a live preview, and colors for the camera controls and logo, using made-up demo cameras"><img src="media/security-colors-daylight.jpg" alt="Security app in a light theme: color settings: text color modes with a live preview, and colors for the camera controls and logo, using made-up demo cameras" loading="lazy"></button><figcaption>Color settings</figcaption></figure>
+          <figure><button type="button" data-src="media/security-intercom-daylight.jpg" data-alt="Security app in a light theme: Intercom screen listing Google speakers found on the home Wi-Fi, two of them ticked, above a large Hold to talk button, using made-up demo cameras"><img src="media/security-intercom-daylight.jpg" alt="Security app in a light theme: Intercom screen listing Google speakers found on the home Wi-Fi, two of them ticked, above a large Hold to talk button, using made-up demo cameras" loading="lazy"></button><figcaption>Intercom</figcaption></figure>
+          <figure><button type="button" data-src="media/security-notifications-daylight.jpg" data-alt="Security app in a light theme: Alert notification text settings: a preview of a one-line alert notification above switches for seconds, the word Started and the tap hint, using made-up demo cameras"><img src="media/security-notifications-daylight.jpg" alt="Security app in a light theme: Alert notification text settings: a preview of a one-line alert notification above switches for seconds, the word Started and the tap hint, using made-up demo cameras" loading="lazy"></button><figcaption>Notification text</figcaption></figure>
+        </div>
+        <p class="phone-cap">Demo data with made-up cameras and floor plan. Scroll for more; click to enlarge.</p>
+        </div>
+        <!--/SECURITY-SHOTS-->
+      </div>
+    </article>
     </div>
 
     <div class="platform ext">
     <h3 class="group">Browser extensions <span class="count">3 extensions</span></h3>
     <div class="grid">
       <article class="card">
-        <video class="shot" data-gallery="amd" autoplay muted loop playsinline preload="metadata" poster="media/ai-media-detector-night-drive-poster.jpg" aria-label="AI Media Detector on a social feed full of AI images: flagged posts are outlined, the AI Scan window opens, and switching Night Drive to Manual makes the window&rsquo;s sections shatter. A scan then scrolls a feed of aliens, robots, classic cars and cat photos, and the found count climbs while the car runs over AI finds on the road and fires rockets at the ones in the sky.">
-          <source src="media/ai-media-detector-night-drive.mp4" type="video/mp4">
-        </video>
         <h4>AI Media Detector</h4>
+        <img class="shot" src="media/ai-media-detector-why.jpg" data-gallery="amd" alt="Detection Summary card explaining that an image was flagged as AI generated because its metadata carries the industry-standard AI tag" loading="lazy">
         <div class="tags"><a class="tag tag-link" href="https://chromewebstore.google.com/detail/ai-media-detector/kklgbpfnfclabplojbefnpefolghefcc">Chrome Web Store</a><span class="tag">JavaScript</span><span class="tag">C2PA / IPTC metadata</span></div>
         <div class="thumbs" data-gallery="amd" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-          <button type="button" data-src="media/ai-media-detector-night-drive.mp4" data-video data-alt="Night Drive demo: AI finds are flagged on a social feed, then the car runs over them on the road and fires rockets at the ones in the sky"><img src="media/ai-media-detector-night-drive-poster.jpg" alt="" loading="lazy"></button>
-          <button type="button" data-src="media/ai-media-detector-feed.jpg" data-alt="A social feed with AI-generated photos outlined and labeled, next to the AI Scan panel listing each find and why it was flagged"><img src="media/ai-media-detector-feed.jpg" alt="" loading="lazy"></button>
           <button type="button" data-src="media/ai-media-detector-why.jpg" data-alt="Detection Summary card explaining that an image was flagged as AI generated because its metadata carries the industry-standard AI tag"><img src="media/ai-media-detector-why.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/ai-media-detector-feed.jpg" data-alt="A social feed with AI-generated photos outlined and labeled, next to the AI Scan panel listing each find and why it was flagged"><img src="media/ai-media-detector-feed.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-src="media/ai-media-detector-night-drive.mp4" data-video data-alt="Night Drive demo: AI finds are flagged on a social feed, then the car runs over them on the road and fires rockets at the ones in the sky"><img src="media/ai-media-detector-night-drive-poster.jpg" alt="" loading="lazy"></button>
           <button type="button" data-src="media/ai-media-detector-hoodie-crew.jpg" data-alt="Hoodie Crew theme: a hooded alien walks down the neon alley in the AI Scan window and is caught by the spotlight and labeled AI Generated, while alien posts on the feed are outlined as AI"><img src="media/ai-media-detector-hoodie-crew.jpg" alt="" loading="lazy"></button>
         </div>
         <p>Outlines AI-generated images and videos as you browse and explains each flag. AI Scan lists every hit on a page.</p>
@@ -367,8 +429,8 @@
         <div class="links"><a href="https://chromewebstore.google.com/detail/ai-media-detector/kklgbpfnfclabplojbefnpefolghefcc">Chrome Web Store</a></div>
       </article>
       <article class="card">
-        <img class="shot" src="media/scam-spotter-marketplace.jpg" data-gallery="ss" alt="Marketplace search results with suspicious listings outlined and a Scams Scan panel ranking them by risk" loading="lazy">
         <h4>Scam Spotter</h4>
+        <img class="shot" src="media/scam-spotter-marketplace.jpg" data-gallery="ss" alt="Marketplace search results with suspicious listings outlined and a Scams Scan panel ranking them by risk" loading="lazy">
         <div class="tags"><span class="tag">Browser extension</span><span class="tag">JavaScript</span></div>
         <div class="thumbs" data-gallery="ss">
           <button type="button" data-src="media/scam-spotter-marketplace.jpg" data-alt="Marketplace search results with suspicious listings outlined and a Scams Scan panel ranking them by risk"><img src="media/scam-spotter-marketplace.jpg" alt="" loading="lazy"></button>
@@ -386,6 +448,7 @@
         <div class="links"><a href="https://github.com/CWSven/scam-spotter-prices">Price list repo</a></div>
       </article>
       <article class="card fc-card">
+        <h4>Free Coverage</h4>
         <div class="versus">
           <figure>
             <video controls preload="none" playsinline poster="media/free-coverage-demo-scene.jpg" aria-label="First version. Free Coverage demo: Pippi the cat hits a paywall at a snowy Christmas cafe, Santa tosses a gift into her laptop, and it unwraps into the Free Coverage button, which opens a free copy of the story">
@@ -402,7 +465,6 @@
             <figcaption><b>New version</b> A log cabin with felted-wool characters and warm firelight</figcaption>
           </figure>
         </div>
-        <h4>Free Coverage</h4>
         <div class="tags"><a class="tag tag-link" href="https://chromewebstore.google.com/detail/free-coverage/lmegpnloahmnioonkbdpbnadohogmkap">Chrome Web Store</a><span class="tag">JavaScript</span></div>
         <div class="thumbs" data-gallery="fc">
           <button type="button" data-src="media/free-coverage-news-site.jpg" data-alt="The Free Coverage browser extension on a made-up local news site, The Halverton Herald: while a sign-up box blocks the article, the extension’s panel lists six free articles about the same story from other sources"><img src="media/free-coverage-news-site.jpg" alt="" loading="lazy"></button>
@@ -418,11 +480,11 @@
     </div>
 
     <div class="platform android">
-    <h3 class="group">Android apps <span class="count">2 apps</span></h3>
+    <h3 class="group">Mobile apps <span class="count">1 app</span></h3>
     <article class="android-feature">
+      <h4>Forager’s Almanac</h4>
       <button type="button" class="phone" data-src="media/foragers-almanac-sightings.jpg" data-alt="Forager's Almanac map on a made-up demo area, showing a heat map of spring morel sightings around a trail, with saved find pins"><img src="media/foragers-almanac-sightings.jpg" alt="Forager's Almanac map on a made-up demo area, showing a heat map of spring morel sightings around a trail, with saved find pins" loading="lazy"></button>
       <div class="body">
-        <h4>Forager’s Almanac</h4>
         <div class="tags"><span class="tag">Android &amp; iOS</span><span class="tag">React Native / Expo</span><span class="tag">TypeScript</span></div>
         <p>A map app for saving foraging spots to find again next season, with topo and satellite maps and GPS pins.</p>
         <ul class="points">
@@ -438,54 +500,6 @@
           </video>
           <figcaption>A 2-minute animated demo, made in Blender: three cats use the app on a walk through an autumn forest. All music, sounds and 3D assets are CC0 (<a href="media/CREDITS-foragers-almanac-demo.txt">credits</a>).</figcaption>
         </figure>
-      </div>
-    </article>
-    <article class="android-feature wide" id="security-app">
-      <div class="body">
-        <h4>Security</h4>
-        <div class="tags"><span class="tag">Android</span><span class="tag">Kotlin</span><span class="tag">Jetpack Compose</span><span class="tag">WebSockets</span></div>
-        <p>A replacement for the eufy camera app, without its ads and pop-ups. The layout fits every camera and recent alerts on one screen.</p>
-        <ul class="points">
-          <li>Camera grid, live view with pan, tilt and zoom</li>
-          <li>Alerts for people, pets and doorbell presses</li>
-          <li>Intercom: hold to talk, and your message plays on any Google or Nest speaker in the house</li>
-          <li>Alert notifications you can trim (seconds, “Started”, tap hint, words or emoji) so each fits on one line, with a live preview</li>
-        </ul>
-        <div class="qa"><b>Reliability:</b> the alert service restarts after a reboot or app update.</div>
-        <div class="qa" style="margin-top:12px"><b>Challenge solved:</b> playing clips stored on the camera hub, which the open-source library didn’t support for this model. After several approaches, Eufy’s newer web-portal code revealed a request that streams stored clips as raw H.265 video and AAC audio. The app remuxes it into an MP4 on the phone, with full resolution and sound, without waking the camera. The first run imported 940 past events.</div>
-        <!--SECURITY-SHOTS-->
-        <div class="sec-shots">
-        <div class="theme-toggle" role="group" aria-label="App theme">
-          <button type="button" data-theme="midnight" aria-pressed="true">Dark theme</button>
-          <button type="button" data-theme="daylight" aria-pressed="false">Light theme</button>
-        </div>
-        <div class="phone-row" data-gallery="sec-midnight" data-theme="midnight">
-          <figure><button type="button" data-src="media/security-home-midnight.jpg" data-alt="Security app in a dark theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras"><img src="media/security-home-midnight.jpg" alt="Security app in a dark theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras" loading="lazy"></button><figcaption>Home: camera grid and recent alerts</figcaption></figure>
-          <figure><button type="button" data-src="media/security-alert-player-midnight.jpg" data-alt="Security app in a dark theme: alert player showing a Front Door package delivery clip with a timestamp, zoom controls, a scrub bar, Switch to Live View, trim, and share or save options, using made-up demo cameras"><img src="media/security-alert-player-midnight.jpg" alt="Security app in a dark theme: alert player showing a Front Door package delivery clip with a timestamp, zoom controls, a scrub bar, Switch to Live View, trim, and share or save options, using made-up demo cameras" loading="lazy"></button><figcaption>Alert player</figcaption></figure>
-          <figure><button type="button" data-src="media/security-menu-midnight.jpg" data-alt="Security app in a dark theme: side menu with the security mode switch (Home, Away, Disarmed), connection status, and links to Intercom, Battery history and Settings, using made-up demo cameras"><img src="media/security-menu-midnight.jpg" alt="Security app in a dark theme: side menu with the security mode switch (Home, Away, Disarmed), connection status, and links to Intercom, Battery history and Settings, using made-up demo cameras" loading="lazy"></button><figcaption>Side menu</figcaption></figure>
-          <figure><button type="button" data-src="media/security-alerts-midnight.jpg" data-alt="Security app in a dark theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras"><img src="media/security-alerts-midnight.jpg" alt="Security app in a dark theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras" loading="lazy"></button><figcaption>Alerts by day</figcaption></figure>
-          <figure><button type="button" data-src="media/security-filtered-midnight.jpg" data-alt="Security app in a dark theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras"><img src="media/security-filtered-midnight.jpg" alt="Security app in a dark theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras" loading="lazy"></button><figcaption>Filtered to one camera</figcaption></figure>
-          <figure><button type="button" data-src="media/security-battery-midnight.jpg" data-alt="Security app in a dark theme: battery history with a week-long battery chart for each camera and a daily table of lows, highs and charging, using made-up demo cameras"><img src="media/security-battery-midnight.jpg" alt="Security app in a dark theme: battery history with a week-long battery chart for each camera and a daily table of lows, highs and charging, using made-up demo cameras" loading="lazy"></button><figcaption>Battery history</figcaption></figure>
-          <figure><button type="button" data-src="media/security-settings-midnight.jpg" data-alt="Security app in a dark theme: settings sections for themes, colors, background, home screen, alert labels, video, history and connection, using made-up demo cameras"><img src="media/security-settings-midnight.jpg" alt="Security app in a dark theme: settings sections for themes, colors, background, home screen, alert labels, video, history and connection, using made-up demo cameras" loading="lazy"></button><figcaption>Settings</figcaption></figure>
-          <figure><button type="button" data-src="media/security-colors-midnight.jpg" data-alt="Security app in a dark theme: color settings: text color modes with a live preview, and colors for the camera controls and logo, using made-up demo cameras"><img src="media/security-colors-midnight.jpg" alt="Security app in a dark theme: color settings: text color modes with a live preview, and colors for the camera controls and logo, using made-up demo cameras" loading="lazy"></button><figcaption>Color settings</figcaption></figure>
-          <figure><button type="button" data-src="media/security-intercom-midnight.jpg" data-alt="Security app in a dark theme: Intercom screen listing Google speakers found on the home Wi-Fi, two of them ticked, above a large Hold to talk button, using made-up demo cameras"><img src="media/security-intercom-midnight.jpg" alt="Security app in a dark theme: Intercom screen listing Google speakers found on the home Wi-Fi, two of them ticked, above a large Hold to talk button, using made-up demo cameras" loading="lazy"></button><figcaption>Intercom</figcaption></figure>
-          <figure><button type="button" data-src="media/security-notifications-midnight.jpg" data-alt="Security app in a dark theme: Alert notification text settings: a preview of a one-line alert notification above switches for seconds, the word Started and the tap hint, using made-up demo cameras"><img src="media/security-notifications-midnight.jpg" alt="Security app in a dark theme: Alert notification text settings: a preview of a one-line alert notification above switches for seconds, the word Started and the tap hint, using made-up demo cameras" loading="lazy"></button><figcaption>Notification text</figcaption></figure>
-        </div>
-        <div class="phone-row" data-gallery="sec-daylight" data-theme="daylight" hidden>
-          <figure><button type="button" data-src="media/security-home-daylight.jpg" data-alt="Security app in a light theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras"><img src="media/security-home-daylight.jpg" alt="Security app in a light theme: four camera tiles (Front Door, Driveway, Backyard, Side Gate) with battery levels, above the recent alerts list with camera, date and type filters, using made-up demo cameras" loading="lazy"></button><figcaption>Home: camera grid and recent alerts</figcaption></figure>
-          <figure><button type="button" data-src="media/security-alert-player-daylight.jpg" data-alt="Security app in a light theme: alert player showing a Front Door package delivery clip with a timestamp, zoom controls, a scrub bar, Switch to Live View, trim, and share or save options, using made-up demo cameras"><img src="media/security-alert-player-daylight.jpg" alt="Security app in a light theme: alert player showing a Front Door package delivery clip with a timestamp, zoom controls, a scrub bar, Switch to Live View, trim, and share or save options, using made-up demo cameras" loading="lazy"></button><figcaption>Alert player</figcaption></figure>
-          <figure><button type="button" data-src="media/security-menu-daylight.jpg" data-alt="Security app in a light theme: side menu with the security mode switch (Home, Away, Disarmed), connection status, and links to Intercom, Battery history and Settings, using made-up demo cameras"><img src="media/security-menu-daylight.jpg" alt="Security app in a light theme: side menu with the security mode switch (Home, Away, Disarmed), connection status, and links to Intercom, Battery history and Settings, using made-up demo cameras" loading="lazy"></button><figcaption>Side menu</figcaption></figure>
-          <figure><button type="button" data-src="media/security-alerts-daylight.jpg" data-alt="Security app in a light theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras"><img src="media/security-alerts-daylight.jpg" alt="Security app in a light theme: alert list grouped by day, each alert with a thumbnail, play badge, detection type, camera and time, using made-up demo cameras" loading="lazy"></button><figcaption>Alerts by day</figcaption></figure>
-          <figure><button type="button" data-src="media/security-filtered-daylight.jpg" data-alt="Security app in a light theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras"><img src="media/security-filtered-daylight.jpg" alt="Security app in a light theme: alerts filtered to the Driveway camera, showing vehicle and person detections across several days, using made-up demo cameras" loading="lazy"></button><figcaption>Filtered to one camera</figcaption></figure>
-          <figure><button type="button" data-src="media/security-battery-daylight.jpg" data-alt="Security app in a light theme: battery history with a week-long battery chart for each camera and a daily table of lows, highs and charging, using made-up demo cameras"><img src="media/security-battery-daylight.jpg" alt="Security app in a light theme: battery history with a week-long battery chart for each camera and a daily table of lows, highs and charging, using made-up demo cameras" loading="lazy"></button><figcaption>Battery history</figcaption></figure>
-          <figure><button type="button" data-src="media/security-settings-daylight.jpg" data-alt="Security app in a light theme: settings sections for themes, colors, background, home screen, alert labels, video, history and connection, using made-up demo cameras"><img src="media/security-settings-daylight.jpg" alt="Security app in a light theme: settings sections for themes, colors, background, home screen, alert labels, video, history and connection, using made-up demo cameras" loading="lazy"></button><figcaption>Settings</figcaption></figure>
-          <figure><button type="button" data-src="media/security-colors-daylight.jpg" data-alt="Security app in a light theme: color settings: text color modes with a live preview, and colors for the camera controls and logo, using made-up demo cameras"><img src="media/security-colors-daylight.jpg" alt="Security app in a light theme: color settings: text color modes with a live preview, and colors for the camera controls and logo, using made-up demo cameras" loading="lazy"></button><figcaption>Color settings</figcaption></figure>
-          <figure><button type="button" data-src="media/security-intercom-daylight.jpg" data-alt="Security app in a light theme: Intercom screen listing Google speakers found on the home Wi-Fi, two of them ticked, above a large Hold to talk button, using made-up demo cameras"><img src="media/security-intercom-daylight.jpg" alt="Security app in a light theme: Intercom screen listing Google speakers found on the home Wi-Fi, two of them ticked, above a large Hold to talk button, using made-up demo cameras" loading="lazy"></button><figcaption>Intercom</figcaption></figure>
-          <figure><button type="button" data-src="media/security-notifications-daylight.jpg" data-alt="Security app in a light theme: Alert notification text settings: a preview of a one-line alert notification above switches for seconds, the word Started and the tap hint, using made-up demo cameras"><img src="media/security-notifications-daylight.jpg" alt="Security app in a light theme: Alert notification text settings: a preview of a one-line alert notification above switches for seconds, the word Started and the tap hint, using made-up demo cameras" loading="lazy"></button><figcaption>Notification text</figcaption></figure>
-        </div>
-        <p class="phone-cap">A demo build with made-up cameras. Scroll for more; click to enlarge.</p>
-        </div>
-        <!--/SECURITY-SHOTS-->
       </div>
     </article>
     </div>
