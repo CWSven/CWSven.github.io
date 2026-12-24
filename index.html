@@ -87,9 +87,11 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 20px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 24px; display: flex; flex-direction: column; color: var(--text); }
-  .shot { width: calc(100% + 48px); margin: -24px -24px 16px; border-radius: var(--radius) var(--radius) 0 0;
-    aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--line); }
+  .shot { width: calc(100% + 48px); margin: 0 -24px 16px;
+    aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-block: 1px solid var(--line); }
   .card h4, .featured h4 { font-size: 20px; margin: 0 0 8px; }
+  .platform .card > h4 { margin-bottom: 16px; }
+  .featured > h4 { grid-column: 1 / -1; margin-bottom: -12px; }
   .card p, .featured p { margin: 0 0 12px; color: var(--body); }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
   a.tag-link { color: var(--accent); text-decoration: none; border-color: currentColor; }
@@ -133,6 +135,7 @@
     padding: 0; background: var(--media-bg); align-self: start; }
   .android-feature .phone img { width: 100%; display: block; }
   .android-feature h4 { font-size: 20px; margin: 0 0 8px; }
+  .android-feature > h4 { grid-column: 1 / -1; margin-bottom: -8px; }
   .android-feature p { margin: 0 0 12px; color: var(--body); }
   .android-feature .body { display: flex; flex-direction: column; min-width: 0; }
   .android-feature.wide { grid-template-columns: minmax(0, 1fr); }
@@ -280,6 +283,7 @@
     <div class="platform windows">
     <h3 class="group">Windows apps <span class="count">2 apps</span></h3>
     <div class="featured">
+      <h4>Letter Validator</h4>
       <div class="media">
       <video controls preload="none" poster="media/letter-validator-poster.jpg">
         <source src="media/letter-validator.mp4" type="video/mp4">
@@ -296,7 +300,6 @@
         </div>
       </div>
       <div>
-        <h4>Letter Validator</h4>
         <div class="tags"><span class="tag">Windows</span><span class="tag">PowerShell</span><span class="tag">JavaScript</span><span class="tag">PDF / Word parsing</span></div>
         <p>Checks produced letters (usually PDFs) against their templates, including required inserts, images and 14 languages. Used to find issues with letters generated in a test environment.</p>
         <ul class="points">
@@ -307,6 +310,7 @@
       </div>
     </div>
     <div class="featured" style="margin-top:20px">
+      <h4>Hue Music Lights</h4>
       <div class="media">
       <video autoplay muted loop playsinline preload="metadata" poster="media/hue-model-home-poster.jpg" aria-label="Animated floor plan of a model home at night. Its smart lights change color in sync with 120 BPM music, cycling through Hue Music Lights patterns: House ripple, Radar, Room hop, Lighthouse, Pinwheel and Matrix rain.">
         <source src="media/hue-model-home.mp4" type="video/mp4">
@@ -330,7 +334,6 @@
         </div>
       </div>
       <div>
-        <h4>Hue Music Lights</h4>
         <div class="tags"><span class="tag">Windows</span><span class="tag">Python</span><span class="tag">Hue API</span><span class="tag">Web UI</span></div>
         <p>Syncs Philips Hue lights to music about 50 times a second, with matching visualizers on your monitors. Send a robot vacuum map from your phone, place each light on it, and patterns move room by room. The animation runs the app’s pattern math on a demo home.</p>
         <ul class="points">
@@ -347,10 +350,10 @@
     <h3 class="group">Browser extensions <span class="count">3 extensions</span></h3>
     <div class="grid">
       <article class="card">
+        <h4>AI Media Detector</h4>
         <video class="shot" data-gallery="amd" autoplay muted loop playsinline preload="metadata" poster="media/ai-media-detector-night-drive-poster.jpg" aria-label="AI Media Detector on a social feed full of AI images: flagged posts are outlined, the AI Scan window opens, and switching Night Drive to Manual makes the window&rsquo;s sections shatter. A scan then scrolls a feed of aliens, robots, classic cars and cat photos, and the found count climbs while the car runs over AI finds on the road and fires rockets at the ones in the sky.">
           <source src="media/ai-media-detector-night-drive.mp4" type="video/mp4">
         </video>
-        <h4>AI Media Detector</h4>
         <div class="tags"><a class="tag tag-link" href="https://chromewebstore.google.com/detail/ai-media-detector/kklgbpfnfclabplojbefnpefolghefcc">Chrome Web Store</a><span class="tag">JavaScript</span><span class="tag">C2PA / IPTC metadata</span></div>
         <div class="thumbs" data-gallery="amd" style="grid-template-columns:repeat(4,minmax(0,1fr))">
           <button type="button" data-src="media/ai-media-detector-night-drive.mp4" data-video data-alt="Night Drive demo: AI finds are flagged on a social feed, then the car runs over them on the road and fires rockets at the ones in the sky"><img src="media/ai-media-detector-night-drive-poster.jpg" alt="" loading="lazy"></button>
@@ -367,8 +370,8 @@
         <div class="links"><a href="https://chromewebstore.google.com/detail/ai-media-detector/kklgbpfnfclabplojbefnpefolghefcc">Chrome Web Store</a></div>
       </article>
       <article class="card">
-        <img class="shot" src="media/scam-spotter-marketplace.jpg" data-gallery="ss" alt="Marketplace search results with suspicious listings outlined and a Scams Scan panel ranking them by risk" loading="lazy">
         <h4>Scam Spotter</h4>
+        <img class="shot" src="media/scam-spotter-marketplace.jpg" data-gallery="ss" alt="Marketplace search results with suspicious listings outlined and a Scams Scan panel ranking them by risk" loading="lazy">
         <div class="tags"><span class="tag">Browser extension</span><span class="tag">JavaScript</span></div>
         <div class="thumbs" data-gallery="ss">
           <button type="button" data-src="media/scam-spotter-marketplace.jpg" data-alt="Marketplace search results with suspicious listings outlined and a Scams Scan panel ranking them by risk"><img src="media/scam-spotter-marketplace.jpg" alt="" loading="lazy"></button>
@@ -386,6 +389,7 @@
         <div class="links"><a href="https://github.com/CWSven/scam-spotter-prices">Price list repo</a></div>
       </article>
       <article class="card fc-card">
+        <h4>Free Coverage</h4>
         <div class="versus">
           <figure>
             <video controls preload="none" playsinline poster="media/free-coverage-demo-scene.jpg" aria-label="First version. Free Coverage demo: Pippi the cat hits a paywall at a snowy Christmas cafe, Santa tosses a gift into her laptop, and it unwraps into the Free Coverage button, which opens a free copy of the story">
@@ -402,7 +406,6 @@
             <figcaption><b>New version</b> A log cabin with felted-wool characters and warm firelight</figcaption>
           </figure>
         </div>
-        <h4>Free Coverage</h4>
         <div class="tags"><a class="tag tag-link" href="https://chromewebstore.google.com/detail/free-coverage/lmegpnloahmnioonkbdpbnadohogmkap">Chrome Web Store</a><span class="tag">JavaScript</span></div>
         <div class="thumbs" data-gallery="fc">
           <button type="button" data-src="media/free-coverage-news-site.jpg" data-alt="The Free Coverage browser extension on a made-up local news site, The Halverton Herald: while a sign-up box blocks the article, the extension’s panel lists six free articles about the same story from other sources"><img src="media/free-coverage-news-site.jpg" alt="" loading="lazy"></button>
@@ -420,9 +423,9 @@
     <div class="platform android">
     <h3 class="group">Android apps <span class="count">2 apps</span></h3>
     <article class="android-feature">
+      <h4>Forager’s Almanac</h4>
       <button type="button" class="phone" data-src="media/foragers-almanac-sightings.jpg" data-alt="Forager's Almanac map on a made-up demo area, showing a heat map of spring morel sightings around a trail, with saved find pins"><img src="media/foragers-almanac-sightings.jpg" alt="Forager's Almanac map on a made-up demo area, showing a heat map of spring morel sightings around a trail, with saved find pins" loading="lazy"></button>
       <div class="body">
-        <h4>Forager’s Almanac</h4>
         <div class="tags"><span class="tag">Android &amp; iOS</span><span class="tag">React Native / Expo</span><span class="tag">TypeScript</span></div>
         <p>A map app for saving foraging spots to find again next season, with topo and satellite maps and GPS pins.</p>
         <ul class="points">
